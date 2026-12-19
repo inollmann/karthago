@@ -1,0 +1,8 @@
+#!/bin/sh
+# Stops commits that contain the own flat or house (scripts/check-private.mjs)
+command -v node >/dev/null 2>&1 || PATH="$HOME/.local/share/node/bin:$PATH"
+if ! command -v node >/dev/null 2>&1; then
+  echo "pre-commit: node not found, cannot check for private home data. Commit stopped." >&2
+  exit 1
+fi
+exec node scripts/check-private.mjs --staged

@@ -1,0 +1,79 @@
+{
+  "$schema": "../../src/flat/home.schema.json",
+  "name": "Wohnung",
+  "rooms": [
+    { "id": "wohnkueche", "label": "Wohnküche", "area": [[0, 4, 6.2, 8.4], [3.15, 0, 6.2, 4]], "labelAt": [2.6, 0.6, 6], "floorColor": "#c8a67c",
+      "sensors": { "temperature": "sensor.example_living_temperature", "humidity": "sensor.example_living_humidity", "co2": "sensor.example_living_co2", "presence": "binary_sensor.example_living_presence" } },
+    { "id": "schlafzimmer", "label": "Schlafzimmer", "area": [[6.35, 4, 10.4, 8.4]], "floorColor": "#b98f63",
+      "sensors": { "temperature": "sensor.example_bedroom_temperature", "humidity": "sensor.example_bedroom_humidity" } },
+    { "id": "arbeitszimmer", "label": "Arbeitszimmer", "area": [[0, 0, 3, 3.85]], "floorColor": "#b98f63",
+      "sensors": { "temperature": "sensor.example_study_temperature" } },
+    { "id": "bad", "label": "Bad", "area": [[6.35, 0, 10.4, 2.15]], "floorColor": "#a9b8bd",
+      "sensors": { "temperature": "sensor.example_bath_temperature", "humidity": "sensor.example_bath_humidity" } },
+    { "id": "flur", "label": "Flur", "area": [[6.35, 2.3, 10.4, 3.85]], "floorColor": "#c8a67c" }
+  ],
+  "lights": [
+    { "id": "light.example_living_ceiling", "room": "wohnkueche", "label": "Deckenleuchte", "dim": true, "color": true, "kelvin": [2200, 6500], "at": [3.1, 2.2, 6.4], "power": 7 },
+    { "id": "light.example_living_floor_lamp", "room": "wohnkueche", "label": "Stehleuchte", "dim": true, "kelvin": [2200, 4000], "at": [0.45, 1.5, 4.5], "power": 2.5 },
+    { "id": "light.example_kitchen_counter", "room": "wohnkueche", "label": "Arbeitsfläche", "at": [4.7, 1.4, 0.6], "power": 2 },
+    { "id": "light.example_bedroom_bedside", "room": "schlafzimmer", "label": "Nachttischlampe", "dim": true, "color": true, "kelvin": [2000, 6500], "at": [10.05, 0.75, 5.2], "power": 2 },
+    { "id": "light.example_study_desk", "room": "arbeitszimmer", "label": "Schreibtischlampe", "dim": true, "kelvin": [2700, 5500], "at": [2.3, 1.1, 0.5], "power": 2 },
+    { "id": "light.example_bath_mirror", "room": "bad", "label": "Spiegelleuchte", "at": [8.6, 1.9, 0.2], "power": 2.5 },
+    { "id": "light.example_hall_ceiling", "room": "flur", "label": "Deckenleuchte", "at": [8.4, 2.2, 3.1], "power": 3 }
+  ],
+  "openings": [
+    { "id": "binary_sensor.example_front_door", "kind": "door", "room": "flur", "label": "Wohnungstür", "at": [10.48, 1, 3.1] },
+    { "id": "binary_sensor.example_living_door", "kind": "door", "room": "wohnkueche", "label": "Wohnzimmertür", "at": [6.275, 1, 3.1] },
+    { "id": "binary_sensor.example_bedroom_door", "kind": "door", "room": "schlafzimmer", "label": "Schlafzimmertür", "at": [7.6, 1, 3.925] },
+    { "id": "binary_sensor.example_bath_door", "kind": "door", "room": "bad", "label": "Badtür", "at": [7.2, 1, 2.225] },
+    { "id": "binary_sensor.example_living_window_left", "kind": "window", "room": "wohnkueche", "label": "Fenster links", "at": [1.8, 1.5, 8.48], "width": 1.6, "bottom": 0.5 },
+    { "id": "binary_sensor.example_living_window_right", "kind": "window", "room": "wohnkueche", "label": "Fenster rechts", "at": [4.4, 1.5, 8.48], "width": 1.6, "bottom": 0.5 },
+    { "id": "binary_sensor.example_bedroom_window", "kind": "window", "room": "schlafzimmer", "label": "Fenster", "at": [10.48, 1.5, 6.9] },
+    { "id": "binary_sensor.example_study_window", "kind": "window", "room": "arbeitszimmer", "label": "Fenster", "at": [1.5, 1.5, -0.08] },
+    { "id": "binary_sensor.example_bath_window", "kind": "window", "room": "bad", "label": "Fenster", "at": [10.48, 1.7, 1], "width": 0.7, "bottom": 1.2 }
+  ],
+  "passages": [{ "room": "arbeitszimmer", "at": [3.075, 1, 2.6], "width": 1.1 }],
+  "furniture": [
+    { "area": [0.9, 5.2, 3.4, 7.2], "height": 0.02, "color": "#8c9aa3" },
+    { "area": [0.2, 5.2, 1.1, 7.4], "height": 0.45, "color": "#5d7180" },
+    { "area": [0.2, 5.2, 0.4, 7.4], "height": 0.85, "color": "#5d7180" },
+    { "area": [1.8, 5.8, 2.6, 6.8], "height": 0.4, "color": "#7a5a3c" },
+    { "area": [5.75, 5.2, 6.15, 7.2], "height": 0.5, "color": "#e9e6e0" },
+    { "area": [6.02, 5.5, 6.08, 6.9], "from": 0.65, "height": 0.8, "color": "#17181b" },
+    { "area": [3.2, 0.05, 6.15, 0.65], "height": 0.9, "color": "#dfdcd5" },
+    { "area": [3.9, 2, 5.3, 2.9], "height": 0.75, "color": "#7a5a3c" },
+    { "area": [8.1, 5.5, 10.3, 7.3], "height": 0.5, "color": "#d9d2c6" },
+    { "area": [10.2, 5.5, 10.38, 7.3], "height": 1, "color": "#7a5a3c" },
+    { "area": [9.85, 5, 10.3, 5.4], "height": 0.5, "color": "#7a5a3c" },
+    { "area": [6.4, 6, 7, 8.3], "height": 2.1, "color": "#cfc8bb" },
+    { "area": [1.4, 0.1, 2.9, 0.85], "height": 0.74, "color": "#7a5a3c" },
+    { "area": [0.05, 1.2, 0.4, 3.6], "height": 1.9, "color": "#cfc8bb" },
+    { "area": [9.6, 0.1, 10.3, 2], "height": 0.55, "color": "#f2f2f0" },
+    { "area": [8.1, 0.05, 9.1, 0.5], "height": 0.85, "color": "#f2f2f0" }
+  ],
+  "devices": [
+    { "type": "heating", "id": "climate.example_living", "room": "wohnkueche", "label": "Heizung" },
+    { "type": "switch", "id": "media_player.example_tv", "room": "wohnkueche", "label": "Fernseher", "icon": "tv" },
+    { "type": "vacuum", "id": "vacuum.example", "room": "wohnkueche", "label": "Saugroboter", "battery": "sensor.example_vacuum_battery" },
+    { "type": "washer", "id": "sensor.example_washer", "room": "bad", "label": "Waschmaschine", "remaining": "sensor.example_washer_remaining" },
+    { "type": "switch", "id": "input_boolean.example_night_mode", "label": "Nachtmodus", "icon": "moon", "texts": { "on": "Aktiv", "off": "Aus" } }
+  ],
+  "scenes": [
+    { "id": "scene.example_cosy", "label": "Gemütlich", "room": "wohnkueche", "color": "#ffb066",
+      "lights": { "light.example_living_ceiling": { "on": false }, "light.example_living_floor_lamp": { "on": true, "brightness": 45, "kelvin": 2200 }, "light.example_kitchen_counter": { "on": false } } },
+    { "id": "scene.example_bright", "label": "Hell", "room": "wohnkueche", "color": "#dfeaff",
+      "lights": { "light.example_living_ceiling": { "on": true, "brightness": 100, "kelvin": 5500 }, "light.example_living_floor_lamp": { "on": true, "brightness": 100, "kelvin": 4000 }, "light.example_kitchen_counter": { "on": true } } },
+    { "id": "scene.example_blue", "label": "Blau", "room": "wohnkueche", "color": "#2f6bff" }
+  ],
+  "demo": {
+    "on": ["light.example_living_floor_lamp", "light.example_kitchen_counter", "light.example_bedroom_bedside"],
+    "open": ["binary_sensor.example_bath_window", "binary_sensor.example_living_door"],
+    "presence": ["binary_sensor.example_living_presence"],
+    "sensors": {
+      "sensor.example_living_temperature": 21.5, "sensor.example_living_humidity": 47, "sensor.example_living_co2": 690,
+      "sensor.example_bedroom_temperature": 18.5, "sensor.example_bedroom_humidity": 51,
+      "sensor.example_study_temperature": 20.8,
+      "sensor.example_bath_temperature": 22, "sensor.example_bath_humidity": 58
+    }
+  }
+}

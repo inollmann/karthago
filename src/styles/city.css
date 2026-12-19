@@ -1,0 +1,234 @@
+/*
+ * Karthago — city start page.
+ * The scene fills the main area edge to edge; UI floats above it on small
+ * frosted surfaces. Accent only marks the highlighted landmark.
+ */
+
+.city {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--ground);
+}
+
+.city-stage {
+  position: absolute;
+  inset: 0;
+}
+.city-stage canvas { touch-action: none; }
+
+.city-loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: var(--sp-6);
+  text-align: center;
+  color: var(--text-faint);
+  font-size: var(--fs-sm);
+  letter-spacing: 0.02em;
+}
+
+/* Floating surfaces share one look */
+.city-head,
+.city-index,
+.city-card,
+.city-reset,
+.city-label {
+  background: color-mix(in srgb, var(--ground) 72%, transparent);
+  backdrop-filter: blur(14px) saturate(1.2);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  box-shadow: var(--elev-2);
+  border-radius: var(--r-lg);
+}
+
+.city-head {
+  position: absolute;
+  top: var(--sp-5);
+  left: var(--sp-5);
+  padding: var(--sp-3) var(--sp-4);
+  pointer-events: none;
+}
+.city-head h1 {
+  margin: 0;
+  font-size: var(--fs-lg);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.city-head p {
+  margin: 2px 0 0;
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
+}
+
+.city-reset {
+  position: absolute;
+  top: var(--sp-5);
+  right: var(--sp-5);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  height: 40px;
+  padding: 0 var(--sp-4);
+  border-radius: var(--r-pill);
+  font-size: var(--fs-sm);
+}
+.city-reset svg { width: 15px; height: 15px; }
+
+/* Landmark index (desktop) ------------------------------------------- */
+.city-index {
+  position: absolute;
+  left: var(--sp-5);
+  bottom: var(--sp-5);
+  width: 264px;
+  padding: var(--sp-2);
+}
+.city-index ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.city-index__item {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 28px 1fr 8px;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: 7px var(--sp-2);
+  border-radius: var(--r-md);
+  text-align: left;
+  color: var(--text-dim);
+  transition: background var(--t-fast), color var(--t-fast);
+}
+.city-index__item:hover,
+.city-index__item.is-active {
+  background: var(--surface-2);
+  color: var(--text);
+}
+.city-index__item.is-active .city-index__icon { color: var(--accent-ink); }
+.city-index__icon {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+}
+.city-index__icon svg { width: 17px; height: 17px; }
+.city-index__text { display: flex; flex-direction: column; min-width: 0; }
+.city-index__module {
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  color: var(--text);
+}
+.city-index__name {
+  font-size: 11px;
+  color: var(--text-faint);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Hover label in the scene -------------------------------------------- */
+.city-label {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 180px;
+  padding: var(--sp-2) var(--sp-3);
+  white-space: nowrap;
+  color: var(--text);
+  box-shadow: var(--elev-2), 0 0 0 1px var(--accent-line);
+  transform: translateY(-8px);
+  animation: city-label-in var(--t-base) var(--ease-out);
+}
+@keyframes city-label-in {
+  from { opacity: 0; transform: translateY(0); }
+}
+.city-label__module { font-size: var(--fs-md); font-weight: 600; }
+.city-label__name { font-size: var(--fs-xs); color: var(--text-dim); }
+.city-label__status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+}
+.city-label__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: 0 0 8px;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25);
+}
+
+/* Compact (phones) ------------------------------------------------------ */
+.city--compact .city-head {
+  top: var(--sp-3);
+  left: var(--sp-3);
+  right: var(--sp-3);
+  padding: var(--sp-2) var(--sp-3);
+}
+
+.city-chips {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  gap: var(--sp-2);
+  padding: var(--sp-3);
+  padding-bottom: max(var(--sp-3), env(safe-area-inset-bottom));
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.city-chip {
+  flex: 0 0 auto;
+  height: 36px;
+  padding: 0 var(--sp-4);
+  border-radius: var(--r-pill);
+  font-size: var(--fs-sm);
+  color: var(--text);
+  background: color-mix(in srgb, var(--ground) 72%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: var(--elev-1);
+}
+
+.city-card {
+  position: absolute;
+  left: var(--sp-3);
+  right: var(--sp-3);
+  bottom: max(var(--sp-3), env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--sp-4);
+  box-shadow: var(--elev-3), 0 0 0 1px var(--accent-line);
+  animation: city-card-in var(--t-slow) var(--ease-out);
+}
+@keyframes city-card-in {
+  from { opacity: 0; transform: translateY(12px); }
+}
+.city-card__close { position: absolute; top: var(--sp-2); right: var(--sp-2); }
+.city-card__module { font-size: var(--fs-xl); font-weight: 600; }
+.city-card__name { font-size: var(--fs-sm); color: var(--text); }
+.city-card__note { font-size: var(--fs-xs); color: var(--text-faint); }
+.city-card__status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: var(--sp-2) 0 var(--sp-3);
+  font-size: var(--fs-sm);
+  color: var(--text-dim);
+}
+.city-card .btn { align-self: stretch; justify-content: center; height: 44px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .city-label,
+  .city-card { animation: none; }
+}

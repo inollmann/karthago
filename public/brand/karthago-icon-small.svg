@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="95 63 800 800" role="img" aria-label="Karthago">
+  <title>Karthago</title>
+  <style>.ink{color:#000;fill:currentColor}@media (prefers-color-scheme:dark){.ink{color:#fff}}</style>
+  <!-- Reduced detail for sizes below ~48 px (favicon, sidebar) -->
+  <defs><mask id="s-ring" maskUnits="userSpaceOnUse" x="0" y="0" width="1000" height="1000"><rect width="1000" height="1000" fill="#fff"/><path d="M488 114h60v668h-60ZM548 330L735 178H812L548 390ZM548 466H612L832 720H735L548 508Z" fill="#000" stroke="#000" stroke-width="26" stroke-linejoin="round"/></mask><mask id="s-band" maskUnits="userSpaceOnUse" x="0" y="0" width="1000" height="1000"><rect width="1000" height="1000" fill="#fff"/></mask><mask id="s-stem" maskUnits="userSpaceOnUse" x="0" y="0" width="1000" height="1000"><rect width="1000" height="1000" fill="#fff"/><path d="M382 448a88 88 0 1 0 176 0a88 88 0 1 0 -176 0Z" fill="#000" stroke="#000" stroke-width="24" stroke-linejoin="round"/></mask><mask id="s-arms" maskUnits="userSpaceOnUse" x="0" y="0" width="1000" height="1000"><rect width="1000" height="1000" fill="#fff"/><path d="M382 448a88 88 0 1 0 176 0a88 88 0 1 0 -176 0Z" fill="#000" stroke="#000" stroke-width="24" stroke-linejoin="round"/><path d="M500 432h235v32h-235Z" fill="#000" stroke="#000" stroke-width="22" stroke-linejoin="round"/></mask><mask id="s-hulls" maskUnits="userSpaceOnUse" x="0" y="0" width="1000" height="1000"><rect width="1000" height="1000" fill="#fff"/></mask><mask id="s-causeway" maskUnits="userSpaceOnUse" x="0" y="0" width="1000" height="1000"><rect width="1000" height="1000" fill="#fff"/></mask><mask id="s-solid" maskUnits="userSpaceOnUse" x="0" y="0" width="1000" height="1000"><rect width="1000" height="1000" fill="#fff"/></mask></defs>
+  <g class="ink">
+    <path d="M481.8 785.8A338 338 0 1 1 481.8 110.2L480.5 148.2A300 300 0 1 0 480.5 747.8ZM557.5 121.5A338 338 0 0 1 803.8 395.1L766.3 401.1A300 300 0 0 0 547.6 158.2ZM803.8 500.9A338 338 0 0 1 557.5 774.5L547.6 737.8A300 300 0 0 0 766.3 494.9Z" mask="url(#s-ring)"/>
+    <path d="M488 114h60v668h-60Z" mask="url(#s-stem)"/>
+    <path d="M548 330L735 178H812L548 390ZM548 466H612L832 720H735L548 508Z" mask="url(#s-arms)"/>
+    <path d="M382 448a88 88 0 1 0 176 0a88 88 0 1 0 -176 0Z"/>
+    <path d="M500 422h268v52h-268Z" mask="url(#s-causeway)"/>
+    <path d="M768 422C818 422 856 404 868 356M768 474C818 474 856 492 868 540" fill="none" stroke="currentColor" stroke-width="30" mask="url(#s-ring)"/>
+    <path d="M846 348a24 24 0 1 0 48 0a24 24 0 1 0 -48 0Z" mask="url(#s-solid)"/>
+    <path d="M846 548a24 24 0 1 0 48 0a24 24 0 1 0 -48 0Z" mask="url(#s-solid)"/>
+  </g>
+</svg>

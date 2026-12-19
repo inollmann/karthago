@@ -1,0 +1,179 @@
+/*
+ * Karthago — Design-Tokens
+ * Welt: Leitwarte / Control-Room (Rework: neutrale B/W-Basis).
+ * Palette: pure schwarze Grundfläche, weißer Text, dimme neutrale Graustufen.
+ * Karten heben sich über Elevation-Schatten ab, nicht über Borders.
+ * Akzent #19f7c7 ist Signal, keine Deko: nur aktiver Nav-Punkt, Primary-Button,
+ * Trendkurve (Daten-Viz). Ring/Mood-Skala behalten Kategorie-Farben.
+ */
+
+:root {
+  /* Type --------------------------------------------------------------- */
+  --font-sans: "Inter Variable", "Inter", system-ui, -apple-system, "Segoe UI",
+    Roboto, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas,
+    "Liberation Mono", monospace;
+
+  --fs-xs: 12px;
+  --fs-sm: 13px;
+  --fs-base: 14px;
+  --fs-md: 15px;
+  --fs-lg: 17px;
+  --fs-xl: 20px;
+  --fs-2xl: 24px;
+  --fs-3xl: 30px;
+  --fs-4xl: 40px;
+  --fs-5xl: 56px;
+
+  --lh-tight: 1.12;
+  --lh-snug: 1.32;
+  --lh-base: 1.5;
+  --lh-relaxed: 1.62;
+
+  --track-tight: -0.03em;
+  --track-label: 0.08em;
+
+  --measure: 72ch;
+
+  /* Spacing (base-4 Raster) ------------------------------------------- */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+  --sp-7: 48px;
+  --sp-8: 64px;
+  --sp-9: 80px;
+
+  /* Radius ------------------------------------------------------------- */
+  --r-sm: 6px;
+  --r-md: 12px;
+  --r-lg: 16px;
+  --r-pill: 999px;
+
+  /* Layout ------------------------------------------------------------ */
+  --rail-collapsed: 64px;
+  --rail-expanded: 200px;
+  --topbar-h: 56px;
+
+  /* Motion ------------------------------------------------------------ */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --t-fast: 120ms;
+  --t-base: 200ms;
+  --t-slow: 360ms;
+}
+
+/* Dark = Leitwarte bei Nacht (Default) -------------------------------- */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Neutrale B/W-Flächen — kein Blaustich */
+  --ground: #030303;
+  --ground-2: #050505;
+  --surface: #090909;
+  --surface-2: #121212;
+  --surface-3: #222222;
+
+  /* Structure wird nur noch für subtiles BG-Differenzieren genutzt,
+     nicht mehr als heller Border. Neutral. */
+  --structure: #1f1f1f;
+  --structure-2: #262626;
+  --hairline: transparent; /* Borders werden über Elevation gelöst */
+
+  --text: #ffffff;
+  --text-dim: #a8a8a8;
+  --text-faint: #6e6e6e;
+
+  --accent: #19f7c7;
+  --accent-ink: #19f7c7;
+  --accent-soft: rgba(25, 247, 199, 0.14);
+  --accent-line: rgba(25, 247, 199, 0.45);
+  --accent-glow: 0 0 0 1px var(--accent-line), 0 0 16px rgba(25, 247, 199, 0.22);
+
+  --warn: #f5a524;
+  --danger: #ff5c5c;
+  --ok: var(--accent);
+
+  /* Daten-Skala Mood (0..10): dunkelrot -> dunkelgruen ------------ */
+  --m0: #7a1d1d;
+  --m1: #9a2a1d;
+  --m2: #b8401e;
+  --m3: #cf5a22;
+  --m4: #e07a2a;
+  --m5: #d8a23a;
+  --m6: #b9c43a;
+  --m7: #8acf4a;
+  --m8: #4fc46a;
+  --m9: #2bbf85;
+  --m10: #19f7c7;
+
+  /* Elevation: reine Schwarzschatten, keine Borders.
+     Karten-Ebenen: 1 = Standard, 2 = Fokus/featured, 3 = schwebendes Chrome. */
+  --elev-1: 0 1px 2px rgba(0, 0, 0, 0.6), 0 4px 12px rgba(0, 0, 0, 0.4);
+  --elev-2: 0 1px 2px rgba(0, 0, 0, 0.7), 0 8px 24px rgba(0, 0, 0, 0.5);
+  --elev-3: 0 1px 2px rgba(0, 0, 0, 0.8), 0 12px 32px rgba(0, 0, 0, 0.6);
+  --shadow-float: var(--elev-2);
+
+  --selection: rgba(25, 247, 199, 0.24);
+  --caret: var(--text);
+  --scrollbar: #262626;
+  --scrollbar-track: transparent;
+
+  --focus: var(--accent);
+}
+
+/* Light = Day Console ------------------------------------------------ */
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  /* Neutrale B/W-Flächen — kein Blaustich */
+  --ground: #ffffff;
+  --ground-2: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #f5f5f5;
+  --surface-3: #ebebeb;
+
+  --structure: #ebebeb;
+  --structure-2: #d8d8d8;
+  --hairline: transparent;
+
+  --text: #000000;
+  --text-dim: #555555;
+  --text-faint: #8a8a8a;
+
+  --accent: #19f7c7;
+  --accent-ink: #0a8f78;
+  --accent-soft: rgba(25, 247, 199, 0.18);
+  --accent-line: rgba(25, 247, 199, 0.7);
+  --accent-glow: 0 0 0 1px var(--accent-line);
+
+  --warn: #b4640c;
+  --danger: #c43838;
+  --ok: var(--accent-ink);
+
+  --m0: #8a1d1d;
+  --m1: #9e2a1d;
+  --m2: #b8401e;
+  --m3: #c9521f;
+  --m4: #c9701f;
+  --m5: #b08a2a;
+  --m6: #7fa630;
+  --m7: #4fae4a;
+  --m8: #2fae62;
+  --m9: #1c9e75;
+  --m10: #0a8f78;
+
+  /* Elevation: helle Schatten auf weißem Ground,中性. */
+  --elev-1: 0 1px 2px rgba(0, 0, 0, 0.08), 0 4px 12px rgba(0, 0, 0, 0.06);
+  --elev-2: 0 1px 2px rgba(0, 0, 0, 0.1), 0 8px 24px rgba(0, 0, 0, 0.08);
+  --elev-3: 0 1px 2px rgba(0, 0, 0, 0.12), 0 12px 32px rgba(0, 0, 0, 0.1);
+  --shadow-float: var(--elev-2);
+
+  --selection: rgba(25, 247, 199, 0.32);
+  --caret: var(--text);
+  --scrollbar: #d8d8d8;
+  --scrollbar-track: transparent;
+
+  --focus: var(--accent-ink);
+}

@@ -1,0 +1,200 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Karthago home",
+  "description": "Describes a flat or house for the module Wohnung. Guide: docs/flat.md. Lengths in metres, +x right, +z towards the viewer, +y up.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["name", "rooms"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "name": { "type": "string", "description": "Name of the module in the menu, for example Wohnung or Haus" },
+    "model": {
+      "type": "object",
+      "description": "Own 3D model. Without it, a simple model is built from the rooms.",
+      "additionalProperties": false,
+      "required": ["file"],
+      "properties": {
+        "file": { "type": "string", "pattern": "^[\\w-]+\\.glb$", "description": "File next to home.json" },
+        "scale": { "type": "number", "description": "Metres per model unit, 0.01 for centimetres. Default 1" },
+        "hide": { "type": "string", "format": "regex", "description": "Model objects to hide" }
+      }
+    },
+    "rooms": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "label", "area"],
+        "properties": {
+          "id": { "type": "string" },
+          "label": { "type": "string" },
+          "area": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/rect" }, "description": "One rectangle, or several that touch for an angled room. Leave the thickness of the wall free between rooms." },
+          "level": { "type": "number", "description": "Storey, default 0. The 3D view shows the lowest one; the others are listed in the panel." },
+          "labelAt": { "$ref": "#/$defs/point", "description": "Where the room label floats. Default: above the centre" },
+          "floorColor": { "$ref": "#/$defs/color" },
+          "sensors": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "Entity ids",
+            "properties": {
+              "temperature": { "type": "string" },
+              "humidity": { "type": "string" },
+              "co2": { "type": "string" },
+              "presence": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "lights": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "room", "label", "at"],
+        "properties": {
+          "id": { "type": "string", "description": "Home Assistant entity id" },
+          "room": { "type": "string" },
+          "label": { "type": "string" },
+          "dim": { "type": "boolean", "description": "Brightness can be set" },
+          "color": { "type": "boolean", "description": "Colour can be set" },
+          "kelvin": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number" }, "description": "Range of the white temperature" },
+          "at": { "$ref": "#/$defs/point", "description": "Where the lamp sits, also its tap target" },
+          "sources": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/point" }, "description": "Where the light comes from. Default: at" },
+          "power": { "type": "number", "minimum": 0, "description": "Candela at full brightness. Default 2" },
+          "halo": { "type": "boolean", "description": "Glow around the lamp. Default true" },
+          "glow": { "type": "string", "format": "regex", "description": "Objects of the own model that light up" }
+        }
+      }
+    },
+    "openings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "kind", "room", "label", "at"],
+        "properties": {
+          "id": { "type": "string" },
+          "kind": { "enum": ["window", "door"] },
+          "room": { "type": "string" },
+          "label": { "type": "string" },
+          "at": { "$ref": "#/$defs/point", "description": "Centre, inside the wall" },
+          "width": { "type": "number", "minimum": 0, "description": "Simple model only. Default: window 1.2, door 0.9" },
+          "bottom": { "type": "number", "minimum": 0, "description": "Simple model only. Default: window 0.9, door 0" },
+          "top": { "type": "number", "minimum": 0, "description": "Simple model only. Default: window 2.2, door 2.05" },
+          "parts": { "type": "string", "format": "regex", "description": "Objects of the own model that move" },
+          "hinge": {
+            "type": "object",
+            "description": "Default: windows tilt into the room, doors swing into it",
+            "additionalProperties": false,
+            "required": ["at", "axis", "angle"],
+            "properties": {
+              "at": { "$ref": "#/$defs/point" },
+              "axis": { "enum": ["x", "y", "z"] },
+              "angle": { "type": "number", "description": "Degrees when open" }
+            }
+          }
+        }
+      }
+    },
+    "passages": {
+      "type": "array",
+      "description": "Simple model only: openings in a wall without a door",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["room", "at"],
+        "properties": {
+          "room": { "type": "string" },
+          "at": { "$ref": "#/$defs/point" },
+          "width": { "type": "number", "minimum": 0 },
+          "top": { "type": "number", "minimum": 0 }
+        }
+      }
+    },
+    "furniture": {
+      "type": "array",
+      "description": "Simple model only: plain boxes for orientation",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["area", "height"],
+        "properties": {
+          "area": { "$ref": "#/$defs/rect" },
+          "height": { "type": "number", "minimum": 0 },
+          "from": { "type": "number", "minimum": 0, "description": "Height of the underside. Default 0" },
+          "color": { "$ref": "#/$defs/color" }
+        }
+      }
+    },
+    "devices": {
+      "type": "array",
+      "description": "Everything else. Switches without a room appear under Modus.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["type", "id", "label"],
+        "properties": {
+          "type": { "enum": ["heating", "switch", "vacuum", "washer"] },
+          "id": { "type": "string" },
+          "label": { "type": "string" },
+          "room": { "type": "string" },
+          "icon": { "enum": ["tv", "moon", "zap", "plug"], "description": "Switches only" },
+          "texts": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["on", "off"],
+            "properties": { "on": { "type": "string" }, "off": { "type": "string" } }
+          },
+          "battery": { "type": "string", "description": "Vacuum: entity id of the battery level" },
+          "remaining": { "type": "string", "description": "Washer: entity id of the remaining time" }
+        }
+      }
+    },
+    "scenes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "label", "color"],
+        "properties": {
+          "id": { "type": "string" },
+          "label": { "type": "string" },
+          "room": { "type": "string" },
+          "color": { "$ref": "#/$defs/color" },
+          "lights": {
+            "type": "object",
+            "description": "What the demo sets, per light id. Default: the colour on every colour lamp of the room",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "on": { "type": "boolean" },
+                "brightness": { "type": "number", "minimum": 1, "maximum": 100 },
+                "kelvin": { "type": "number" },
+                "color": { "$ref": "#/$defs/color" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "demo": {
+      "type": "object",
+      "description": "Invented state, used while no live connection exists",
+      "additionalProperties": false,
+      "properties": {
+        "on": { "type": "array", "items": { "type": "string" }, "description": "Lights and switches that are on" },
+        "open": { "type": "array", "items": { "type": "string" } },
+        "presence": { "type": "array", "items": { "type": "string" } },
+        "sensors": { "type": "object", "additionalProperties": { "type": "number" } }
+      }
+    }
+  },
+  "$defs": {
+    "point": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "number" }, "description": "[x, y, z]" },
+    "rect": { "type": "array", "minItems": 4, "maxItems": 4, "items": { "type": "number" }, "description": "[x0, z0, x1, z1]" },
+    "color": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" }
+  }
+}

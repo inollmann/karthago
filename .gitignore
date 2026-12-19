@@ -1,0 +1,18 @@
+.env
+.env.*
+*.tsbuildinfo
+IDEA.md
+node_modules
+dist
+dist-ssr
+*.local
+.vite
+.DS_Store
+# Your own home: floor plan, device ids and 3D model stay on your machines.
+# The repository only contains the invented example in examples/home/.
+/home/
+*.glb
+*.gltf
+*.blend
+*.blend1
+scripts/flat/.work
