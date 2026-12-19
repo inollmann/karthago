@@ -92,8 +92,8 @@ export function Settings() {
           </div>
           <div className="row-item">
             <span className="chip">Host</span>
-            <span className="title">Raspberry Pi 5 · Docker</span>
-            <span className="amount">nicht verbunden</span>
+            <span className="title">{window.location.host}</span>
+            <span className="amount">ohne Backend</span>
           </div>
           <div className="row-item">
             <span className="chip">Datenbank</span>

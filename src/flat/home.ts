@@ -2,7 +2,7 @@
  * The description of the user's own flat or house.
  *
  * It is private, so it never becomes part of the build: the app loads
- * /home/home.json when it starts (from the git-ignored folder home/, see
+ * home/home.json when it starts (from the git-ignored folder home/, see
  * vite.home.ts). Without that file the invented example is used.
  *
  * loadHome() must finish before any other module of src/flat is imported;
@@ -77,6 +77,9 @@ export type HomeFile = {
   demo?: { on?: string[]; open?: string[]; presence?: string[]; sensors?: Record<string, number> };
 };
 
+/** Where the web server offers the private folder home/ */
+export const HOME_URL = `${import.meta.env.BASE_URL}home/`;
+
 export let home = example as unknown as HomeFile;
 /** German messages about an own home.json that cannot be used; the example stands in for it. */
 export let homeErrors: string[] = [];
@@ -84,7 +87,7 @@ export let homeErrors: string[] = [];
 export async function loadHome() {
   let text: string;
   try {
-    const res = await fetch("/home/home.json", { cache: "no-cache" });
+    const res = await fetch(`${HOME_URL}home.json`, { cache: "no-cache" });
     // Servers with a fallback for single-page apps answer with index.html
     if (!res.ok || res.headers.get("content-type")?.includes("text/html")) return;
     text = await res.text();

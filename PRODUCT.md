@@ -6,15 +6,15 @@ web
 
 ## Stack
 
-- Frontend: React + Vite + TypeScript, a classic web stack. This was confirmed in the app shell interview and replaces the earlier React Native idea from IDEA.md.
+- Frontend: React + Vite + TypeScript, a classic web stack.
 - 3D start page: three.js via React Three Fiber and drei. The scene is generated procedurally in code and ships no model or image assets. See [docs/city.md](docs/city.md).
 - Database: PostgreSQL
-- Deployment: self-hosted Docker container. Development happens on an x86 PC; the target device is a Raspberry Pi 5 (8 GB) with an NVMe SSD.
+- Deployment: self-hosted and platform-neutral, see Operating Context.
 
 ## Users
 
-- A single user (the developer) or their household. Planned as a single-user app for now.
-- Used mainly in the browser on a PC or laptop. It must also be reachable from a phone and other devices on the home network (confirmed in the interview).
+- People who want to organise their household on their own hardware. Each installation serves one person or household; it is a single-user app for now.
+- Used mainly in the browser on a PC or laptop. It must also be reachable from a phone and other devices on the home network.
 
 ## Product Purpose
 
@@ -34,19 +34,19 @@ An integrated personal planning system that keeps finances, appointments, wishes
 
 ## Operating Context
 
-- Runs as a Docker container on the Raspberry Pi 5 (8 GB RAM, NVMe SSD) on the home network, reached by browser from PC, laptop and phone.
-- Other services on the Pi: Home Assistant, Pi-hole and a concert planner app (github.com/inollmann/konzertplaner, which also uses PostgreSQL).
-- Karthago runs on its own but must be able to share a Postgres container with other apps.
-- Development happens in a container on a regular x86 PC.
-- The deployment setup is still open. The options are:
-  1. Home Assistant OS, with Pi-hole, the concert planner and Karthago as Home Assistant apps
-  2. Everything as Docker containers side by side (some Home Assistant features are then missing)
-  3. Proxmox with one VM for HAOS and one for Docker
-- 3D rendering happens on the client device. The Pi only serves static files, so the start page puts no extra load on it.
+- Runs on the user's own hardware: home server, NAS, single-board computer, virtual machine or PC. It is reached by browser from PC, laptop and phone.
+- Hosting must stay platform-neutral:
+  - The frontend is a static site that any web server can host, also below a path of a reverse proxy.
+  - Container images are planned for x86-64 and ARM64. Containers are the recommended way, not the only one.
+  - Packages for specific platforms, such as a Home Assistant app, are thin wrappers around the same build.
+  - Settings come from environment variables and mounted folders, never from changes to the code.
+- Small devices are the benchmark: the backend must run comfortably on a single-board computer with 8 GB RAM next to other services.
+- Karthago runs on its own but can use an existing PostgreSQL server that it shares with other apps.
+- 3D rendering happens on the client device. The server only delivers static files, so the 3D views put no extra load on it.
 
 ## Capabilities and Constraints
 
-Confirmed modules (from IDEA.md):
+Confirmed modules:
 
 - **Finance planner:**
   - Recurring expenses (weekly, monthly, quarterly, yearly) with categories such as food, housing and insurance.
@@ -68,7 +68,7 @@ Confirmed modules (from IDEA.md):
   - Yearly charts, year-over-year comparisons and yearly and monthly averages.
   - A colour scale from 0 = dark red to 10 = dark green.
 - **Flat (smart home):**
-  - Controls Home Assistant devices through an immersive 3D model of the user's flat. It must be simpler, faster and more comfortable than the existing Home Assistant dashboard.
+  - Controls Home Assistant devices through an immersive 3D model of the user's flat. It must be simpler, faster and more comfortable than a typical Home Assistant dashboard.
   - A first version of the interface exists with demo data. See [docs/flat.md](docs/flat.md).
   - Deployment, HTTPS, login and the connection to Home Assistant are deliberately postponed.
   - The home is described by data, not code: rooms, devices and an optional 3D model live in the git-ignored folder `home/`. The repository only contains an invented example, so anyone can set up their own flat or house.
@@ -98,7 +98,7 @@ Confirmed modules (from IDEA.md):
 
 Immature ideas (explicitly open, not decided):
 
-- **Custom modules:** modules the user creates in the app, each with its own field schema and charts. The creation flow must be elegant, intuitive and functional. The module editor generates a complete config file per module, and modules can be imported from a config file. The implementation concept is still open. Two examples from IDEA.md show what the schema must support:
+- **Custom modules:** modules the user creates in the app, each with its own field schema and charts. The creation flow must be elegant, intuitive and functional. The module editor generates a complete config file per module, and modules can be imported from a config file. The implementation concept is still open. Two examples show what the schema must support:
   - **Job applications:**
     - Fields: company, application date, attached application documents, salary or estimated salary.
     - Optional fields: collective agreement, benefits.
@@ -108,7 +108,7 @@ Immature ideas (explicitly open, not decided):
     - Fields: city, district, address, size, a sample image, cold rent, service charges, energy consumption, heating type, link to the listing.
     - Computed fields: warm rent (cold rent + service charges) and price per m².
   - Both need charts built from their fields. The schema therefore needs typed fields (text, number, money, date, file, image, link), chip/enum fields and computed fields.
-- **Scaling:** the app is single-user for now. Multi-user support and possibly monetisation should be kept in mind during development. The next step is merging several finance plans (families or couples).
+- **Scaling:** the app is single-user for now. Multi-user support should be kept in mind during development. The next step is merging several finance plans (families or couples).
 
 ## Brand Commitments
 
@@ -118,7 +118,7 @@ Immature ideas (explicitly open, not decided):
   - The west half shows the ring of ship sheds and the ships docked at the quay.
   - At the centre stands the admiralty island with its building. A causeway with battlements leads to the harbour mouth in the east, between two curved breakwaters.
   - The wordmark is a classical capital serif (Cinzel), and its "A" has no crossbar.
-  - The logo is a single-colour SVG that works on dark and light backgrounds. It is based on a generated draft chosen by the user, then cleaned up and slightly simplified: no ships or current lines at the entrance, and no hard artefact edges.
+  - The logo is a single-colour SVG that works on dark and light backgrounds. It is deliberately simplified: no ships or current lines at the entrance, and no hard artefact edges.
   - Variants live in `public/brand/` and are generated by `scripts/brand/generate-logo.mjs`:
 
     | File | Content |
@@ -138,12 +138,11 @@ Immature ideas (explicitly open, not decided):
 
 ## Evidence on Hand
 
-- IDEA.md: a detailed feature and requirements list written by the user (summarised above). It is a hypothesis, confirmed by the interview where the interview covered it. The file is git-ignored and lives only in the local working tree.
-- The concert planner app (github.com/inollmann/konzertplaner) serves as the reference for sharing the database.
 - There are no testimonials, customers, prices or benchmarks. Do not invent any of these.
 
 ## Product Principles
 
+- Runs anywhere: no feature may depend on one platform, vendor or host system. Integrations such as Home Assistant are optional.
 - Data sovereignty: all data lives on the user's own hardware. External services such as Idealo are only ever an optional extra, never a requirement. This also applies to the 3D scene, which loads nothing from third-party servers.
 - One place for everything: finances, appointments, wishes and mood share one consistent data model and one way of working.
 - The app adapts: a custom field schema (custom modules) should be possible, so that Karthago adapts to the user rather than the other way round.

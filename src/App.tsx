@@ -17,7 +17,7 @@ export function App() {
   return (
     <ThemeProvider>
       <CityAssignmentsProvider>
-        <BrowserRouter>
+        <BrowserRouter basename={import.meta.env.BASE_URL}>
           <Routes>
             <Route element={<AppShell />}>
               <Route index element={<CityPage />} />

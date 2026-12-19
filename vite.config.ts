@@ -5,6 +5,8 @@ import { licenseNotice } from "./vite.license";
 import { fileURLToPath, URL } from "node:url";
 
 export default defineConfig({
+  // Path the app is served under, e.g. KARTHAGO_BASE=/karthago/ behind a reverse proxy
+  base: process.env.KARTHAGO_BASE ?? "/",
   plugins: [react(), homeFiles(), licenseNotice()],
   resolve: {
     alias: {

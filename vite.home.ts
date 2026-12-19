@@ -15,9 +15,12 @@ import type { Plugin } from "vite";
 const TYPES: Record<string, string> = { ".json": "application/json", ".glb": "model/gltf-binary" };
 
 export function homeFiles(): Plugin {
+  let base = "/";
   const dir = resolve(process.env.KARTHAGO_HOME ?? "home");
   const serve = (req: IncomingMessage, res: ServerResponse, next: () => void) => {
-    const path = req.url?.split("?")[0] ?? "";
+    const url = req.url?.split("?")[0] ?? "";
+    // Depending on the server, the base path is still there or already removed
+    const path = url.startsWith(base) ? `/${url.slice(base.length)}` : url;
     if (!path.startsWith("/home/")) return next();
     // Only plain file names of the two known types, nothing else in the folder
     const name = /^\/home\/([\w-]+(\.\w+))$/.exec(path);
@@ -40,6 +43,9 @@ export function homeFiles(): Plugin {
   };
   return {
     name: "karthago-home",
+    configResolved(config) {
+      base = config.base;
+    },
     configureServer(server) {
       server.middlewares.use(serve);
       server.watcher.add(dir);

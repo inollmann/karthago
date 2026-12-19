@@ -10,7 +10,7 @@ import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.j
 import { lampColor } from "@/flat/color";
 import type { FlatState } from "@/flat/client";
 import { shownLights, shownOpenings } from "@/flat/devices";
-import { home } from "@/flat/home";
+import { HOME_URL, home } from "@/flat/home";
 import { buildBoxModel } from "@/flat/scene/BoxModel";
 import { MAX_LIGHTS, lightSources, patchMaterial } from "@/flat/scene/materials";
 
@@ -80,7 +80,7 @@ export function Model(props: ModelProps) {
 }
 
 function FileModel(props: ModelProps) {
-  const gltf = useLoader(GLTFLoader, `/home/${home.model!.file}`, (l) => void l.setMeshoptDecoder(MeshoptDecoder));
+  const gltf = useLoader(GLTFLoader, `${HOME_URL}${home.model!.file}`, (l) => void l.setMeshoptDecoder(MeshoptDecoder));
   return <LiveModel model={useMemo(() => prepareFile(gltf.scene), [gltf])} {...props} />;
 }
 

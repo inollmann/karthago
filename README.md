@@ -31,7 +31,7 @@ The GUI is in German for now; English will follow. Code and documentation are in
 - React 19, TypeScript, Vite 7, React Router 7
 - three.js with React Three Fiber and drei for the 3D scene
 - lucide-react icons, Inter Variable font
-- Planned: PostgreSQL, a Docker deployment on a Raspberry Pi 5
+- Planned: a backend with PostgreSQL, container images for x86-64 and ARM64
 
 ## Getting started
 
@@ -58,6 +58,22 @@ The dev server listens on all interfaces at port 5173, so phones on the same net
 ## Your own flat or house
 
 The repository shows an invented example flat. Describe your own home in `home/home.json`, which git ignores, and optionally add a 3D model. Without one, a simple model is built from the room sizes. See [docs/flat.md](docs/flat.md#your-own-home).
+
+## Hosting
+
+Karthago is meant to run anywhere: on a home server, a NAS, a single-board computer, in a container or on a regular PC. There is no ready-made package yet. For now, `npm run build` creates a static site in `dist/` that any web server can host. The server has to:
+
+- answer unknown paths with `index.html`, because the app has its own routing
+- serve your folder `home/` under `home/`, if you have one
+- protect access, because the app has no login yet
+
+To host it below a path, for example behind a reverse proxy, set the path at build time:
+
+```bash
+KARTHAGO_BASE=/karthago/ npm run build
+```
+
+The 3D views are rendered by the browser, so the server needs very little power.
 
 ## Project structure
 
