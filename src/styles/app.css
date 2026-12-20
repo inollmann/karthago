@@ -29,8 +29,8 @@
   transition: width var(--t-base) var(--ease-out);
   z-index: 20;
 }
-.rail:hover,
-.rail:focus-within {
+.rail:not(.rail--rest):hover,
+.rail:not(.rail--rest):focus-within {
   width: var(--rail-expanded);
 }
 
@@ -70,8 +70,8 @@
   transform: translateX(-6px);
   transition: opacity var(--t-base) var(--ease-out), transform var(--t-base) var(--ease-out);
 }
-.rail:hover .rail-mark .wordmark,
-.rail:focus-within .rail-mark .wordmark {
+.rail:not(.rail--rest):hover .rail-mark .wordmark,
+.rail:not(.rail--rest):focus-within .rail-mark .wordmark {
   opacity: 1;
   transform: none;
 }
@@ -95,7 +95,7 @@
   transition: opacity var(--t-base) var(--ease-out);
   white-space: nowrap;
 }
-.rail:hover .rail-section-label { opacity: 1; }
+.rail:not(.rail--rest):hover .rail-section-label { opacity: 1; }
 
 .loop {
   position: relative;
@@ -126,8 +126,8 @@
   transform: translateX(-6px);
   transition: opacity var(--t-base) var(--ease-out), transform var(--t-base) var(--ease-out);
 }
-.rail:hover .loop .loop-label,
-.rail:focus-within .loop .loop-label { opacity: 1; transform: none; }
+.rail:not(.rail--rest):hover .loop .loop-label,
+.rail:not(.rail--rest):focus-within .loop .loop-label { opacity: 1; transform: none; }
 .loop .loop-label .name {
   font-size: var(--fs-sm);
   font-weight: 500;
@@ -290,7 +290,6 @@
   position: relative;
   min-height: 100%;
   padding: var(--sp-6) var(--sp-6) var(--sp-8);
-  max-width: 1400px;
 }
 
 /* Console header ----------------------------------------------------- */
@@ -597,8 +596,8 @@
   }
   /* Phones: the rail stays collapsed to icons (no hover on touch) */
   .rail,
-  .rail:hover,
-  .rail:focus-within { width: var(--rail-collapsed); }
+  .rail:not(.rail--rest):hover,
+  .rail:not(.rail--rest):focus-within { width: var(--rail-collapsed); }
   .rail-section-label, .rail-mark .wordmark { display: none; }
   .rail-mark { padding: 0 var(--sp-2); justify-content: center; }
   .rail-loops { padding: var(--sp-2) var(--sp-2) 0; }
