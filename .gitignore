@@ -5,6 +5,7 @@ IDEA.md
 node_modules
 dist
 dist-ssr
+/build/
 *.local
 .vite
 .DS_Store
@@ -16,3 +17,4 @@ dist-ssr
 *.blend
 *.blend1
 scripts/flat/.work
+/.data/

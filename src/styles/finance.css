@@ -1,0 +1,54 @@
+/* Module "Finanzen" */
+.fin .tag--error { color: #ff6b6b; }
+.fin :is(input, select) { font: inherit; font-size: var(--fs-sm); color: var(--text); background: var(--surface-2); border: 1px solid transparent; border-radius: var(--r-sm); padding: 7px 9px; min-width: 0; color-scheme: dark light; }
+.fin :is(input, select):focus-visible { outline: 2px solid #19f7c7; outline-offset: 1px; }
+.fin .num { text-align: right; font-variant-numeric: tabular-nums; }
+.fin-tabs { display: flex; flex-wrap: wrap; gap: 2px; margin-bottom: var(--sp-4); background: var(--surface); border-radius: var(--r-pill); padding: 3px; width: fit-content; max-width: 100%; }
+.fin-tabs button { border: 0; background: none; color: var(--text-dim); font: inherit; font-size: var(--fs-sm); padding: 6px 14px; border-radius: var(--r-pill); cursor: pointer; }
+.fin-tabs button.on { background: var(--surface-3); color: var(--text); }
+.fin-table { display: grid; gap: 6px; margin-top: var(--sp-3); overflow-x: auto; }
+.fin-table > .btn { justify-self: start; }
+.fin-row { display: grid; gap: 6px; align-items: center; min-width: 560px; }
+.fin-head { font-size: var(--fs-xs); color: var(--text-faint); }
+.fin-extra { font-size: var(--fs-sm); color: var(--text-dim); }
+.fin-empty, .fin-note { color: var(--text-dim); font-size: var(--fs-sm); }
+.fin-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: var(--sp-4); margin: 0; }
+.fin-kpis dt { font-size: var(--fs-xs); color: var(--text-dim); }
+.fin-kpis dd { margin: 0; font-size: var(--fs-2xl); font-weight: 600; font-variant-numeric: tabular-nums; }
+.fin-kpis dd.neg { color: #ff6b6b; }
+.fin-ring { display: grid; grid-template-columns: 150px 1fr; gap: var(--sp-4); align-items: center; margin-top: var(--sp-3); }
+.fin-ring ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: var(--fs-sm); }
+.fin-ring li { display: flex; align-items: center; gap: 8px; }
+.fin-ring li i { width: 10px; height: 10px; border-radius: 2px; }
+.fin-ring li span { margin-left: auto; font-variant-numeric: tabular-nums; color: var(--text-dim); }
+.fin-sankey, .fin-worth { width: 100%; height: auto; margin-top: var(--sp-3); }
+:is(.fin-sankey, .fin-worth) text { font-size: 12px; fill: var(--text-dim); }
+.fin-sankey text.strong { fill: var(--text); font-weight: 600; }
+.fin-sankey text.warn { fill: #ff6b6b; }
+.fin-worth .grid-line { stroke: var(--structure-2); }
+.fin-worth path { fill: none; stroke-width: 2; }
+.fin-worth .past { stroke: #19f7c7; }
+.fin-worth .future { stroke: var(--text-dim); stroke-dasharray: 5 5; }
+.fin-worth circle { fill: #19f7c7; }
+.fin-filter { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-top: var(--sp-3); }
+.fin-budgets { list-style: none; margin: var(--sp-3) 0 0; padding: 0; display: grid; gap: var(--sp-3); }
+.fin-budgets li { background: var(--surface-2); border-radius: var(--r-sm); padding: 10px; display: grid; gap: var(--sp-2); }
+.fin-budget-head { display: flex; align-items: center; gap: var(--sp-2); font-size: var(--fs-sm); color: var(--text-dim); }
+.fin-budget-head input:first-child { flex: 1; font-weight: 600; }
+.fin-budget-head input.num { width: 110px; }
+.fin-chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.fin-chips > label, .fin-chips > span { display: inline-flex; align-items: center; gap: 4px; font-size: var(--fs-xs); padding: 4px 10px; border-radius: var(--r-pill); background: var(--surface-3); color: var(--text-dim); cursor: pointer; }
+.fin-chips > .on { color: var(--text); background: color-mix(in srgb, #19f7c7 22%, var(--surface-3)); }
+.fin-chips input[type="checkbox"] { display: none; }
+.fin-chips button { border: 0; background: none; color: inherit; cursor: pointer; padding: 0 0 0 2px; font: inherit; }
+.fin-cats { margin-top: var(--sp-5); display: grid; gap: var(--sp-2); }
+.fin-bars { list-style: none; margin: var(--sp-3) 0 0; padding: 0; display: grid; gap: 10px; }
+.fin-bars li { display: grid; grid-template-columns: 140px 1fr 200px; gap: var(--sp-3); align-items: center; font-size: var(--fs-sm); }
+.fin-bar { height: 8px; border-radius: 4px; background: var(--surface-3); overflow: hidden; }
+.fin-bar i { display: block; height: 100%; background: #19f7c7; }
+.fin-bar i.near { background: #f5b942; }
+.fin-bar i.over { background: #ff6b6b; }
+@media (max-width: 700px) {
+  .fin-ring { grid-template-columns: 1fr; justify-items: center; }
+  .fin-bars li { grid-template-columns: 1fr; gap: 4px; }
+}

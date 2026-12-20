@@ -1,13 +1,14 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import { homeFiles } from "./vite.home";
+import { storeApi } from "./vite.api";
 import { licenseNotice } from "./vite.license";
 import { fileURLToPath, URL } from "node:url";
 
 export default defineConfig({
   // Path the app is served under, e.g. KARTHAGO_BASE=/karthago/ behind a reverse proxy
   base: process.env.KARTHAGO_BASE ?? "/",
-  plugins: [react(), homeFiles(), licenseNotice()],
+  plugins: [react(), homeFiles(), storeApi(), licenseNotice()],
   resolve: {
     alias: {
       "@": fileURLToPath(new URL("./src", import.meta.url)),

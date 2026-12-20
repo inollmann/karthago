@@ -1,0 +1,6 @@
+configuration:
+  password:
+    name: Passwort
+    description: Passwort für die Anmeldung, mindestens 8 Zeichen. Nach einer Änderung sind alle Geräte abgemeldet.
+network:
+  8080/tcp: Web-Oberfläche

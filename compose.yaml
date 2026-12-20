@@ -1,0 +1,27 @@
+# Needs the password in the file .env next to this one:
+#   KARTHAGO_PASSWORD=...
+services:
+  karthago:
+    image: ghcr.io/inollmann/karthago:latest
+    build: .
+    restart: unless-stopped
+    user: "1000:1000"
+    ports:
+      - "8080:8080"
+    environment:
+      KARTHAGO_PASSWORD: ${KARTHAGO_PASSWORD:?Set KARTHAGO_PASSWORD in the file .env}
+    volumes:
+      # Your own home.json and model.glb; an empty folder shows the example
+      - ./home:/config:ro
+      # Sessions, so a restart does not log you out
+      - data:/data
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  data:

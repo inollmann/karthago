@@ -4,7 +4,7 @@
 
 Karthago is a personal, modular, self-hosted organisation tool for the household. It covers finances, calendar, wish lists, mood tracking and the smart home, with user-defined custom modules planned. It opens on a 3D model of ancient Carthage in which each landmark leads to a module.
 
-> Status: early. The app shell, the 3D start page, the overview dashboard and a first version of the smart home interface exist. The other modules are placeholders, all data is synthetic demo data, and there is no backend yet.
+> Status: early. The app shell, the 3D start page, the overview dashboard, a first version of the smart home interface and a password login exist. The other modules are placeholders, and the overview dashboard still shows synthetic demo data.
 
 The GUI is in German for now; English will follow. Code and documentation are in English.
 
@@ -16,10 +16,10 @@ The GUI is in German for now; English will follow. Code and documentation are in
   | Module | Status |
   |---|---|
   | Übersicht (overview dashboard) | Exists, with demo data |
-  | Finanzen | Placeholder |
-  | Kalender | Placeholder |
-  | Wunschlisten | Placeholder |
-  | Mood-Tracker | Placeholder |
+  | Finanzen | Works: fixed costs, income, assets with interest, possessions, purchases with filters, budgets, ring chart, Sankey, net worth over time with projection. Receipts are not attached yet |
+  | Kalender | Works: month view, one-off, multi-day and recurring events, categories with colours, people, birthdays with reminders |
+  | Wunschlisten | Works: several lists, wishes with priority and notes, model options with price, link and note, totals, search on idealo.de |
+  | Mood-Tracker | Works: daily rating, year view, monthly averages, comparison of years |
   | Wohnung (smart home in a 3D model of the flat) | First version of the interface, with demo data. See [docs/flat.md](docs/flat.md) |
   | Custom-Module | Placeholder |
 
@@ -31,7 +31,8 @@ The GUI is in German for now; English will follow. Code and documentation are in
 - React 19, TypeScript, Vite 7, React Router 7
 - three.js with React Three Fiber and drei for the 3D scene
 - lucide-react icons, Inter Variable font
-- Planned: a backend with PostgreSQL, container images for x86-64 and ARM64
+- A small Node.js server without dependencies (files and login), in a container image for x86-64 and ARM64
+- Planned: a backend with PostgreSQL
 
 ## Getting started
 
@@ -53,6 +54,9 @@ The dev server listens on all interfaces at port 5173, so phones on the same net
 | `npm run build` | Type-check and build to `dist/` |
 | `npm run preview` | Serve the production build |
 | `npm run typecheck` | Type-check only |
+| `npm run test:server` | Test the server and its login |
+| `npm run test:app` | Test the logic of the modules (e.g. recurring events) |
+| `npm run pack:homeassistant` | Build and pack a local Home Assistant app |
 | `npm run check:private` | Check that no file contains data of your own home |
 
 ## Your own flat or house
@@ -61,17 +65,15 @@ The repository shows an invented example flat. Describe your own home in `home/h
 
 ## Hosting
 
-Karthago is meant to run anywhere: on a home server, a NAS, a single-board computer, in a container or on a regular PC. There is no ready-made package yet. For now, `npm run build` creates a static site in `dist/` that any web server can host. The server has to:
-
-- answer unknown paths with `index.html`, because the app has its own routing
-- serve your folder `home/` under `home/`, if you have one
-- protect access, because the app has no login yet
-
-To host it below a path, for example behind a reverse proxy, set the path at build time:
+Karthago is meant to run anywhere: on a home server, a NAS, a single-board computer or a regular PC, with x86-64 or ARM64. With Docker:
 
 ```bash
-KARTHAGO_BASE=/karthago/ npm run build
+docker compose up -d --build
 ```
+
+It then answers on port 8080, asks for the password from the file `.env`, and reads your own home from the folder `home/`. It also runs as a Home Assistant app. See [docs/deployment.md](docs/deployment.md).
+
+Karthago is built for the home network or a VPN such as Tailscale. Do not expose it to the internet.
 
 The 3D views are rendered by the browser, so the server needs very little power.
 
@@ -91,7 +93,9 @@ src/
 public/brand/ Logo variants (SVG)
 examples/home/ Invented example home
 home/         Your own home (git-ignored, create it yourself)
-scripts/      Tooling (logo generator, 3D model optimiser, privacy check)
+server/       Server of the container image: files and login
+homeassistant/ Home Assistant app around the same image
+scripts/      Tooling (logo generator, 3D model optimiser, privacy check, app packing)
 docs/         Technical documentation
 PRODUCT.md    Product definition, principles and constraints
 ```

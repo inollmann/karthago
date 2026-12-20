@@ -1,0 +1,47 @@
+/* Module "Wunschlisten" */
+.wishes .tag--error { color: #ff6b6b; }
+.wishes :is(input, select, textarea) {
+  font: inherit; font-size: var(--fs-sm); color: var(--text); background: var(--surface-2); border: 1px solid transparent; border-radius: var(--r-sm); padding: 7px 9px; min-width: 0; color-scheme: dark light;
+}
+.wishes :is(input, select, textarea):focus-visible { outline: 2px solid #19f7c7; outline-offset: 1px; }
+.wl-lists, .wl-items, .wl-options { list-style: none; margin: var(--sp-3) 0 0; padding: 0; display: grid; gap: 6px; }
+.wl-lists li { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px var(--sp-2); padding: 8px 10px; border-radius: var(--r-sm); background: var(--surface-2); }
+.wl-lists li.on { outline: 1px solid #19f7c7; }
+.wl-lists li > button:first-child, .wl-lists li > input { grid-column: 1; border: 0; background: none; color: var(--text); font: inherit; font-weight: 600; text-align: left; padding: 0; cursor: pointer; }
+.wl-lists li > input { background: var(--surface-3); padding: 4px 6px; }
+.wl-lists .icon-btn { grid-column: 2; grid-row: 1 / span 2; }
+.wl-sum { grid-column: 1; font-size: var(--fs-xs); color: var(--text-dim); }
+.wl-tabs { display: inline-flex; gap: 2px; background: var(--surface-2); border-radius: var(--r-pill); padding: 2px; }
+.wl-tabs button { border: 0; background: none; color: var(--text-dim); font: inherit; font-size: var(--fs-sm); padding: 4px 12px; border-radius: var(--r-pill); cursor: pointer; }
+.wl-tabs button.on { background: var(--surface-3); color: var(--text); }
+.wl-add { display: flex; gap: var(--sp-2); margin-top: var(--sp-3); }
+.wl-add input { flex: 1; }
+.wl-empty { color: var(--text-dim); font-size: var(--fs-sm); }
+.wl-item { border-radius: var(--r-sm); background: var(--surface-2); border-left: 3px solid var(--text-faint); }
+.wl-item.p1 { border-left-color: #19f7c7; }
+.wl-item.p3 { border-left-color: var(--surface-3); }
+.wl-summary { width: 100%; display: grid; grid-template-columns: 1fr auto auto; grid-template-rows: auto auto; gap: 0 var(--sp-3); align-items: center; text-align: left; border: 0; background: none; color: var(--text); font: inherit; padding: 10px 12px; cursor: pointer; }
+.wl-title { font-weight: 600; }
+.wl-meta { grid-row: 2; font-size: var(--fs-xs); color: var(--text-dim); }
+.wl-price { grid-column: 2; grid-row: 1 / span 2; font-weight: 600; font-variant-numeric: tabular-nums; }
+.wl-chev { grid-column: 3; grid-row: 1 / span 2; color: var(--text-dim); transition: transform var(--t-fast); }
+.wl-item.open .wl-chev { transform: rotate(180deg); }
+.wl-detail { padding: 0 12px 12px; display: grid; gap: var(--sp-3); }
+.wl-fields { display: grid; grid-template-columns: 2fr 1fr; gap: var(--sp-2); }
+.wl-fields label { display: grid; gap: 4px; font-size: var(--fs-xs); color: var(--text-dim); }
+.wl-fields .wide { grid-column: 1 / -1; }
+.wl-options-head { display: flex; justify-content: space-between; align-items: center; }
+.wl-options { margin: 0; }
+.wl-options li { display: grid; grid-template-columns: auto 2fr 1fr 2fr 102px; grid-template-areas: "c n p u l" ". o o o o"; gap: 6px; align-items: center; padding: 6px; border-radius: var(--r-sm); background: var(--surface-3); }
+.wl-options li.chosen { outline: 1px solid #19f7c7; }
+.wl-choose { grid-area: c; width: 26px; height: 26px; display: grid; place-items: center; border: 1px solid var(--text-faint); border-radius: 50%; background: none; color: transparent; cursor: pointer; }
+.chosen .wl-choose { background: #19f7c7; border-color: #19f7c7; color: #031a14; }
+.wl-oname { grid-area: n; } .wl-oprice { grid-area: p; text-align: right; } .wl-ourl { grid-area: u; } .wl-onote { grid-area: o; }
+.wl-links { grid-area: l; display: inline-flex; justify-content: flex-end; }
+.wl-actions { display: flex; gap: var(--sp-2); flex-wrap: wrap; }
+.wl-delete { margin-left: auto; color: #ff6b6b; }
+@media (max-width: 700px) {
+  .wl-options li { grid-template-columns: auto 1fr 90px; grid-template-areas: "c n p" "u u u" "o o o" "l l l"; }
+  .wl-links { justify-content: flex-end; }
+  .wl-fields { grid-template-columns: 1fr; }
+}

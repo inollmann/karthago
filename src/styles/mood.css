@@ -1,0 +1,158 @@
+/* Module "Mood-Tracker" */
+.mood .tag--error {
+  color: #ff6b6b;
+}
+.mood-date {
+  font: inherit;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 0;
+  border-radius: var(--r-sm);
+  padding: var(--sp-1) var(--sp-2);
+  color-scheme: dark light;
+}
+.mood-day {
+  margin: var(--sp-2) 0 var(--sp-4);
+  color: var(--text-dim);
+}
+.mood-scale {
+  display: grid;
+  grid-template-columns: repeat(11, 1fr);
+  gap: 6px;
+}
+.mood-scale button {
+  aspect-ratio: 1;
+  min-height: 36px;
+  border: 0;
+  border-radius: var(--r-sm);
+  font: inherit;
+  font-weight: 600;
+  color: #fff;
+  background: color-mix(in srgb, var(--c) 45%, var(--surface-2));
+  cursor: pointer;
+  transition: transform var(--t-fast) var(--ease-out), background var(--t-fast);
+}
+.mood-scale button:hover,
+.mood-scale button.on {
+  background: var(--c);
+}
+.mood-scale button.on {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+  transform: scale(1.06);
+}
+.mood-scale-ends {
+  display: flex;
+  justify-content: space-between;
+  margin: var(--sp-2) 0 var(--sp-3);
+  font-size: var(--fs-xs);
+  color: var(--text-faint);
+}
+.mood-stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--sp-4);
+  margin: var(--sp-3) 0 0;
+}
+.mood-stats dt {
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
+}
+.mood-stats dd {
+  margin: 0;
+  font-size: var(--fs-3xl);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.mood-year {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+.mood-year-grid {
+  display: grid;
+  gap: 3px;
+  overflow-x: auto;
+  padding-bottom: var(--sp-2);
+}
+.mood-row {
+  display: grid;
+  grid-template-columns: 34px repeat(31, minmax(12px, 1fr)) 34px;
+  gap: 3px;
+  align-items: center;
+}
+.mood-month,
+.mood-avg {
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+}
+.mood-avg {
+  text-align: right;
+  font-weight: 600;
+}
+.mood-cell {
+  aspect-ratio: 1;
+  min-height: 12px;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: var(--surface-2);
+  cursor: pointer;
+}
+.mood-cell.none {
+  background: transparent;
+}
+.mood-cell:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.mood-cell.sel {
+  outline: 2px solid var(--text);
+  outline-offset: 1px;
+}
+.mood-legend {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  margin-top: var(--sp-3);
+  font-size: var(--fs-xs);
+  color: var(--text-faint);
+}
+.mood-legend i {
+  width: 14px;
+  height: 10px;
+  border-radius: 2px;
+}
+.mood-keys {
+  display: inline-flex;
+  gap: var(--sp-3);
+  font-size: var(--fs-xs);
+}
+.mood-compare {
+  width: 100%;
+  height: auto;
+  margin-top: var(--sp-2);
+}
+.mood-compare text {
+  font-size: 11px;
+  fill: var(--text-faint);
+}
+.mood-compare .grid-line {
+  stroke: var(--structure-2);
+}
+.mood-compare path {
+  fill: none;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+/* Newest year in the accent colour, older ones in fading greys */
+.mood-compare .k0 { stroke: #19f7c7; fill: #19f7c7; }
+.mood-compare .k1 { stroke: var(--text); fill: var(--text); opacity: 0.75; }
+.mood-compare .k2 { stroke: var(--text); fill: var(--text); opacity: 0.45; }
+.mood-compare .k3 { stroke: var(--text); fill: var(--text); opacity: 0.25; }
+.mood-compare path { fill: none; }
+.mood-keys .k0 { color: #19f7c7; }
+.mood-keys .k1 { color: var(--text); opacity: 0.75; }
+.mood-keys .k2 { color: var(--text); opacity: 0.45; }
+.mood-keys .k3 { color: var(--text); opacity: 0.25; }

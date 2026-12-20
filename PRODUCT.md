@@ -37,7 +37,7 @@ An integrated personal planning system that keeps finances, appointments, wishes
 - Runs on the user's own hardware: home server, NAS, single-board computer, virtual machine or PC. It is reached by browser from PC, laptop and phone.
 - Hosting must stay platform-neutral:
   - The frontend is a static site that any web server can host, also below a path of a reverse proxy.
-  - Container images are planned for x86-64 and ARM64. Containers are the recommended way, not the only one.
+  - There is one container image for x86-64 and ARM64. Containers are the recommended way, not the only one. See [docs/deployment.md](docs/deployment.md).
   - Packages for specific platforms, such as a Home Assistant app, are thin wrappers around the same build.
   - Settings come from environment variables and mounted folders, never from changes to the code.
 - Small devices are the benchmark: the backend must run comfortably on a single-board computer with 8 GB RAM next to other services.
@@ -62,7 +62,7 @@ Confirmed modules:
   - One-off and recurring events, with optional start and end times and the people involved.
 - **Wish lists:**
   - An item (e.g. a phone) with several model options and note fields.
-  - Optionally, a free Idealo API for the current price and a link that opens the Idealo price comparison in the browser. This is unconfirmed and only applies if such an API exists.
+  - A link per option opens the search of the Idealo price comparison in the browser. Idealo offers its API only to approved partners, so prices are entered by hand.
 - **Mood tracker:**
   - A daily mood rating from 0 to 10.
   - Yearly charts, year-over-year comparisons and yearly and monthly averages.
@@ -70,7 +70,7 @@ Confirmed modules:
 - **Flat (smart home):**
   - Controls Home Assistant devices through an immersive 3D model of the user's flat. It must be simpler, faster and more comfortable than a typical Home Assistant dashboard.
   - A first version of the interface exists with demo data. See [docs/flat.md](docs/flat.md).
-  - Deployment, HTTPS, login and the connection to Home Assistant are deliberately postponed.
+  - The connection to Home Assistant is still missing. One password protects the whole app.
   - The home is described by data, not code: rooms, devices and an optional 3D model live in the git-ignored folder `home/`. The repository only contains an invented example, so anyone can set up their own flat or house.
 
 **Start page (3D city):**

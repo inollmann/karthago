@@ -48,7 +48,7 @@ An own model must use the same axes and origin as `home.json`; `scale` converts 
 ### Keeping it private
 
 - The browser loads `/home/home.json` when the app starts. Nothing from `home/` is part of the build, so `dist/` and any image made from it can be shared.
-- In development and preview, `vite.home.ts` serves the folder. `KARTHAGO_HOME` selects another one. In production, the web server has to serve the folder under `home/`, next to `index.html` (in a container: mount it as a volume). Anyone who can open the app can read these files, so do not expose it to the internet without a login.
+- In development and preview, `vite.home.ts` serves the folder. `KARTHAGO_HOME` selects another one. In production, the folder is mounted into the container or served by your web server, see [deployment.md](deployment.md). The server hands them out only after the login.
 - A pre-commit hook runs `scripts/check-private.mjs`. It stops commits that contain files from `home/`, 3D models, or an entity id, position or room outline from your `home.json`. `npm install` activates it. `npm run check:private` checks all files.
 
 ## Principle
@@ -134,8 +134,7 @@ Objects named in `home.json` stay separate; all others are joined and lose their
 
 The connection to real devices is on hold. These points are open:
 
-- How phones reach Karthago securely on different hosts. Installing it as an app in Chrome needs HTTPS.
-- Login, and who in the household may control what.
+- Who in the household may control what. There is one password for now.
 - The live client. Proposed design: the Karthago backend holds the Home Assistant token and accepts only the commands in `client.ts`. The browser never sees the token. The interface reacts immediately and rolls back if a command fails.
 
 Ideas for later: an editor for rooms and devices inside Karthago, switching storeys in the 3D view, pre-rendered light per lamp for more realistic images, effects of the TV light strip, the vacuum's position on the floor.

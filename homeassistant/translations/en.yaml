@@ -1,0 +1,6 @@
+configuration:
+  password:
+    name: Password
+    description: Password for the login, at least 8 characters. Changing it signs out all devices.
+network:
+  8080/tcp: Web interface

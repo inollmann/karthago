@@ -1,7 +1,7 @@
 {
   "name": "karthago",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "license": "PolyForm-Noncommercial-1.0.0",
   "type": "module",
   "engines": {
@@ -12,6 +12,9 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "typecheck": "tsc -b --noEmit",
+    "pack:homeassistant": "npm run build && node scripts/homeassistant/pack.mjs",
+    "test:server": "node --test server/test/*.test.mjs",
+    "test:app": "node --test src/*/*.test.ts",
     "check:private": "node scripts/check-private.mjs",
     "prepare": "git rev-parse --git-dir >/dev/null 2>&1 && git config core.hooksPath .githooks || true"
   },

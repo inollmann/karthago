@@ -1,0 +1,14 @@
+# Only what the build needs; everything else, above all home/, stays out
+*
+!package.json
+!package-lock.json
+!index.html
+!LICENSE.md
+!tsconfig*.json
+!vite*.ts
+!public
+!src
+!server
+!examples
+**/*.glb
+**/*.tsbuildinfo

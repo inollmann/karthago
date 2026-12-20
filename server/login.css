@@ -1,0 +1,90 @@
+/* The login page. It loads nothing but this file and the logo. */
+:root {
+  color-scheme: dark light;
+  --ground: #030303;
+  --surface: #121212;
+  --text: #ffffff;
+  --dim: #a8a8a8;
+  --accent: #19f7c7;
+  --error: #ff6b6b;
+  font-family: "Inter Variable", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    --ground: #f4f4f4;
+    --surface: #ffffff;
+    --text: #0a0a0a;
+    --dim: #5c5c5c;
+    --error: #c62828;
+  }
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: var(--ground);
+  color: var(--text);
+  font-size: 15px;
+  line-height: 1.5;
+}
+main {
+  width: min(100%, 340px);
+  display: grid;
+  gap: 24px;
+  justify-items: center;
+}
+main > img {
+  width: 150px;
+  height: auto;
+}
+form {
+  width: 100%;
+  display: grid;
+  gap: 12px;
+}
+label {
+  font-size: 13px;
+  color: var(--dim);
+}
+input[type="password"] {
+  width: 100%;
+  padding: 12px 14px;
+  font: inherit;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid color-mix(in srgb, var(--text) 18%, transparent);
+  border-radius: 12px;
+}
+input[type="password"]:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+button {
+  padding: 12px 14px;
+  font: inherit;
+  font-weight: 600;
+  color: #031a14;
+  background: var(--accent);
+  border: 0;
+  border-radius: 12px;
+  cursor: pointer;
+}
+.hidden {
+  display: none;
+}
+p {
+  margin: 0;
+  text-align: center;
+}
+.message {
+  color: var(--dim);
+}
+.message.error {
+  color: var(--error);
+}
