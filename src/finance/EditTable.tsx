@@ -1,14 +1,64 @@
 /* An editable table for the lists of the finance planner. */
-import { Plus, Trash2 } from "lucide-react";
+import { useState } from "react";
+import { Check, Plus, Trash2, X } from "lucide-react";
 import { parseAmount } from "@/finance/model";
 
 export type Column<T> = {
   key: keyof T & string;
   label: string;
-  type: "text" | "money" | "percent" | "date" | "select";
+  /** `confirmed`: money that only changes when the change is confirmed, see onConfirm */
+  type: "text" | "money" | "percent" | "date" | "select" | "confirmed";
   options?: Record<string, string> | string[];
   width?: string;
 };
+
+const day = (date: string) => new Date(`${date}T12:00:00`).toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" });
+
+/**
+ * A value that is only taken over with the check button or Enter. Leaving the field
+ * keeps the draft, marked as not confirmed; Escape or the cross discards it.
+ */
+function ConfirmCell({ value, updated, label, onConfirm }: { value: number; updated?: string; label: string; onConfirm: (v: number) => void }) {
+  const current = value === 0 && !updated ? "" : show(value, "money");
+  const [draft, setDraft] = useState<string | null>(null);
+  const parsed = draft === null ? undefined : parseAmount(draft);
+  const dirty = draft !== null && draft !== current;
+  const confirm = () => {
+    if (parsed === undefined) return;
+    onConfirm(parsed);
+    setDraft(null);
+  };
+  return (
+    <div className={`fin-confirm${dirty ? " dirty" : ""}`}>
+      <input
+        className="num"
+        aria-label={label}
+        inputMode="decimal"
+        placeholder="0,00"
+        value={draft ?? current}
+        aria-invalid={dirty && parsed === undefined}
+        onFocus={(e) => e.target.select()}
+        onChange={(e) => setDraft(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") confirm();
+          if (e.key === "Escape") setDraft(null);
+        }}
+      />
+      {dirty ? (
+        <span className="fin-confirm__actions">
+          <button className="icon-btn" type="button" aria-label={`${label} bestätigen`} title="Bestätigen (Enter)" disabled={parsed === undefined} onClick={confirm}>
+            <Check size={15} />
+          </button>
+          <button className="icon-btn" type="button" aria-label="Änderung verwerfen" title="Verwerfen (Esc)" onClick={() => setDraft(null)}>
+            <X size={15} />
+          </button>
+        </span>
+      ) : (
+        <span className="fin-confirm__stamp">{updated ? `Stand ${day(updated)}` : "nicht bestätigt"}</span>
+      )}
+    </div>
+  );
+}
 
 const show = (v: unknown, type: Column<unknown>["type"]) =>
   typeof v !== "number" ? String(v ?? "") : type === "money" ? v.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : v.toLocaleString("de-DE");
@@ -21,6 +71,7 @@ export function EditTable<T extends { id: string }>({
   addLabel,
   empty,
   extra,
+  onConfirm,
 }: {
   rows: T[];
   columns: Column<T>[];
@@ -30,6 +81,8 @@ export function EditTable<T extends { id: string }>({
   empty: string;
   /** Read-only value at the end of a row, e.g. the monthly amount */
   extra?: (row: T) => string;
+  /** For columns of type `confirmed` */
+  onConfirm?: (row: T, key: string, value: number) => void;
 }) {
   const set = (id: string, key: string, value: unknown) => onChange(rows.map((r) => (r.id === id ? { ...r, [key]: value } : r)));
   const template = [...columns.map((c) => c.width ?? "1fr"), ...(extra ? ["110px"] : []), "36px"].join(" ");
@@ -38,7 +91,7 @@ export function EditTable<T extends { id: string }>({
       {rows.length > 0 && (
         <div className="fin-row fin-head" style={{ gridTemplateColumns: template }}>
           {columns.map((c) => (
-            <span key={c.key} className={c.type === "money" || c.type === "percent" ? "num" : ""}>{c.label}</span>
+            <span key={c.key} className={c.type === "money" || c.type === "percent" || c.type === "confirmed" ? "num" : ""}>{c.label}</span>
           ))}
           {extra && <span className="num">pro Monat</span>}
           <span />
@@ -61,6 +114,16 @@ export function EditTable<T extends { id: string }>({
                 </select>
               );
             }
+            if (c.type === "confirmed")
+              return (
+                <ConfirmCell
+                  key={c.key}
+                  label={label}
+                  value={Number(v ?? 0)}
+                  updated={(r as { updated?: string }).updated}
+                  onConfirm={(value) => onConfirm?.(r, c.key, value)}
+                />
+              );
             if (c.type === "money" || c.type === "percent")
               return (
                 <input

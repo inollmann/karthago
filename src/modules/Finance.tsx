@@ -8,6 +8,7 @@ import {
   EMPTY,
   INTERVALS,
   budgetUse,
+  confirmValue,
   fixedPerMonth,
   incomePerMonth,
   leftIn,
@@ -16,11 +17,13 @@ import {
   netWorth,
   newId,
   parseAmount,
-  projection,
+  forecast,
+  TREND_MONTHS,
   purchasesIn,
   savingsPerMonth,
   spendingByCategory,
   withSnapshot,
+  worthHistory,
   type FinanceData,
 } from "@/finance/model";
 
@@ -87,7 +90,7 @@ export function Finance() {
               <span className="label">Sparpläne</span>
               <span className="tag">{eur(savingsPerMonth(data))} pro Monat</span>
             </div>
-            <p className="fin-note">Gehen vom monatlichen Budget ab, zählen aber nicht als Ausgabe, sondern fließen in eine Anlage und in die Prognose.</p>
+            <p className="fin-note">Gehen vom monatlichen Budget ab, zählen aber nicht als Ausgabe, sondern fließen in eine Anlage.</p>
             <EditTable
               rows={data.savings ?? []}
               onChange={set("savings")}
@@ -145,9 +148,10 @@ export function Finance() {
               columns={[
                 { key: "name", label: "Name", type: "text", width: "2fr" },
                 { key: "kind", label: "Art", type: "select", options: ASSET_KINDS },
-                { key: "value", label: "Wert €", type: "money" },
+                { key: "value", label: "Wert €", type: "confirmed", width: "1.4fr" },
                 { key: "rate", label: "Zins % p. a.", type: "percent" },
               ]}
+              onConfirm={(row, _, value) => update((d) => ({ ...d, assets: d.assets.map((a) => (a.id === row.id ? confirmValue(a, value, today()) : a)) }))}
             />
           </section>
           <section className="panel span-12">
@@ -162,8 +166,9 @@ export function Finance() {
               empty="Noch kein Besitz, z. B. Auto, Möbel oder PC."
               columns={[
                 { key: "name", label: "Gegenstand", type: "text", width: "2fr" },
-                { key: "value", label: "Zeitwert €", type: "money" },
+                { key: "value", label: "Zeitwert €", type: "confirmed", width: "1.4fr" },
               ]}
+              onConfirm={(row, _, value) => update((d) => ({ ...d, possessions: d.possessions.map((p) => (p.id === row.id ? confirmValue(p, value, today()) : p)) }))}
             />
           </section>
         </div>
@@ -186,7 +191,8 @@ function Overview({ data, color }: { data: FinanceData; color: (c: string) => st
   const left = leftIn(data, month);
   const flow = useMemo(() => moneyFlow(data, month), [data, month]);
   const [detail, setDetail] = useState(false);
-  const proj = useMemo(() => projection(data, 10), [data]);
+  const ahead = useMemo(() => forecast(data, month, 10), [data, month]);
+  const proj = ahead.values;
   return (
     <div className="grid">
       <section className="panel span-12">
@@ -229,8 +235,13 @@ function Overview({ data, color }: { data: FinanceData; color: (c: string) => st
           <span className="label">Nettovermögen</span>
           <span className="tag">in 10 Jahren etwa {eur(proj[10])}</span>
         </div>
-        <WorthChart history={data.history} projection={proj} />
-        <p className="fin-note">Durchgezogen: festgehaltene Monate. Gestrichelt: Prognose aus den Zinssätzen und den Sparplänen.</p>
+        <WorthChart history={worthHistory(data, month)} projection={proj} />
+        <p className="fin-note">
+          Durchgezogen: bestätigte Werte am Monatsende. Gestrichelt:{" "}
+          {ahead.basis === "trend"
+            ? `Fortsetzung des bisherigen Anstiegs aus ${ahead.months} Monaten, ohne Annahmen über Zinsen oder Käufe.`
+            : `vorläufige Schätzung aus den Zinssätzen und Sparplänen, bis ${TREND_MONTHS} Monate Verlauf vorliegen.`}
+        </p>
       </section>
       {data.budgets.length > 0 && <BudgetBars data={data} />}
     </div>

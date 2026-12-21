@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { EMPTY, budgetUse, fixedPerMonth, incomePerMonth, leftIn, moneyFlow, monthly, parseAmount, projection, savingsPerMonth, spendingByCategory, withSnapshot, type FinanceData } from "./model.ts";
+import { EMPTY, budgetUse, confirmValue, fixedPerMonth, forecast, incomePerMonth, leftIn, moneyFlow, monthly, parseAmount, projection, savingsPerMonth, spendingByCategory, withSnapshot, worthHistory, type FinanceData } from "./model.ts";
 
 const data: FinanceData = {
   ...EMPTY,
@@ -80,4 +80,42 @@ test("money flow from sources to single items", () => {
   assert.equal(Math.round(f.rest), Math.round(leftIn(saving, "2026-12")));
   assert.equal(f.deficit, 0);
   assert.ok(moneyFlow({ ...saving, income: [] }, "2026-12").deficit > 0);
+});
+
+test("confirmed values keep one entry per day", () => {
+  let a = data.assets[0];
+  a = confirmValue(a, 10500, "2026-10-05");
+  a = confirmValue(a, 11000, "2026-12-01");
+  a = confirmValue(a, 11200, "2026-12-01");
+  assert.equal(a.value, 11200);
+  assert.equal(a.updated, "2026-12-01");
+  assert.deepEqual(a.history, [
+    { date: "2026-10-05", value: 10500 },
+    { date: "2026-12-01", value: 11200 },
+  ]);
+});
+
+test("net worth history from confirmed values", () => {
+  const d: FinanceData = {
+    ...data,
+    assets: [confirmValue(confirmValue(data.assets[0], 10000, "2026-10-05"), 12000, "2026-12-01")],
+    possessions: [{ id: "x", name: "Auto", value: 8000 }],
+  };
+  assert.deepEqual(worthHistory(d, "2026-12"), [
+    { month: "2026-10", total: 10000 },
+    { month: "2026-11", total: 10000 },
+    { month: "2026-12", total: 20000 },
+  ]);
+  // Without confirmed values the old snapshots stay
+  assert.equal(worthHistory({ ...data, history: [{ month: "2026-01", total: 1 }] }, "2026-12").length, 1);
+});
+
+test("forecast continues the past growth without assuming interest", () => {
+  const d: FinanceData = { ...data, possessions: [], history: [] };
+  // Too little history: estimate from the rates
+  assert.equal(forecast(d, "2026-12", 1).basis, "rates");
+  const a = [["2026-10-01", 10000], ["2026-11-01", 10500], ["2026-12-01", 11000]].reduce((x, [date, v]) => confirmValue(x, v as number, date as string), d.assets[0]);
+  const f = forecast({ ...d, assets: [a] }, "2026-12", 2);
+  assert.equal(f.basis, "trend");
+  assert.deepEqual(f.values, [11000, 17000, 23000]);
 });

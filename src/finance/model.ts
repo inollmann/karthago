@@ -11,10 +11,14 @@ export type Recurring = { id: string; name: string; amount: number; interval: In
 /** Money that goes into an investment each period: not spent, but gone from the budget */
 export type SavingsPlan = { id: string; name: string; amount: number; interval: Interval; /** id of the asset it goes into, "" for none */ asset: string };
 export type Income = { id: string; name: string; amount: number; interval: Interval };
-export type AssetKind = "konto" | "wertpapiere" | "immobilie" | "sonstiges";
-export const ASSET_KINDS: Record<AssetKind, string> = { konto: "Konto", wertpapiere: "Wertpapiere", immobilie: "Immobilie", sonstiges: "Sonstiges" };
-export type Asset = { id: string; name: string; kind: AssetKind; value: number; /** percent per year */ rate: number };
-export type Possession = { id: string; name: string; value: number };
+export type AssetKind = "konto" | "wertpapiere" | "krypto" | "immobilie" | "sonstiges";
+export const ASSET_KINDS: Record<AssetKind, string> = { konto: "Konto", wertpapiere: "Wertpapiere", krypto: "Krypto", immobilie: "Immobilie", sonstiges: "Sonstiges" };
+/** A confirmed value on a day (YYYY-MM-DD) */
+export type ValuePoint = { date: string; value: number };
+/** Values change only when confirmed: `updated` is the day of the last one, `history` keeps one per day */
+type Valued = { value: number; updated?: string; history?: ValuePoint[] };
+export type Asset = Valued & { id: string; name: string; kind: AssetKind; /** percent per year */ rate: number };
+export type Possession = Valued & { id: string; name: string };
 export type Purchase = { id: string; date: string; title: string; amount: number; category: string; note?: string };
 export type Budget = { id: string; name: string; /** per month */ limit: number; categories: string[] };
 export type Snapshot = { month: string; total: number };
@@ -130,6 +134,61 @@ export function moneyFlow(d: FinanceData, month: string): MoneyFlow {
     savings: { name: "Sparpläne", value: sum(savingsItems), items: savingsItems },
     rest: Math.max(0, income - out),
   };
+}
+
+/** Sets a confirmed value; a second confirmation on the same day replaces the first */
+export function confirmValue<T extends Valued>(item: T, value: number, date: string): T {
+  const history = [...(item.history ?? []).filter((p) => p.date !== date), { date, value }].sort((a, b) => a.date.localeCompare(b.date));
+  return { ...item, value, updated: date, history };
+}
+
+const monthEnd = (month: string) => `${month}-31`;
+const nextMonth = (month: string) => {
+  const [y, m] = month.split("-").map(Number);
+  return m === 12 ? `${y + 1}-01` : `${y}-${String(m + 1).padStart(2, "0")}`;
+};
+
+/**
+ * Net worth at the end of each month, from the confirmed values: each item counts from
+ * its first confirmation on, with its last value up to then. Items never confirmed count
+ * with their current value in the current month only. Without any confirmed value, the
+ * snapshots of older versions are used.
+ */
+export function worthHistory(d: FinanceData, month: string): Snapshot[] {
+  const items: Valued[] = [...d.assets, ...d.possessions];
+  const dates = items.flatMap((i) => (i.history ?? []).map((p) => p.date)).sort();
+  if (!dates.length) return d.history;
+  const out: Snapshot[] = [];
+  for (let m = dates[0].slice(0, 7); m <= month; m = nextMonth(m)) {
+    const end = monthEnd(m);
+    const total = items.reduce((s, i) => {
+      if (!i.history?.length) return s + (m === month ? i.value : 0);
+      const known = i.history.filter((p) => p.date <= end);
+      return s + (known.length ? known[known.length - 1].value : 0);
+    }, 0);
+    out.push({ month: m, total: round2(total) });
+  }
+  return out;
+}
+
+/** Months of history the trend needs, so that one value does not decide it */
+export const TREND_MONTHS = 3;
+
+/**
+ * Net worth in each of the next years. With enough history, the past growth continues in a
+ * straight line (least squares over the months): rises from interest and from buying cannot
+ * be told apart, so no interest is assumed. Before that, the rates of the assets and the
+ * savings plans give an estimate.
+ */
+export function forecast(d: FinanceData, month: string, years: number): { values: number[]; basis: "trend" | "rates"; months: number } {
+  const history = worthHistory(d, month);
+  if (history.length < TREND_MONTHS) return { values: projection(d, years), basis: "rates", months: history.length };
+  const xs = history.map((_, i) => i);
+  const mx = (history.length - 1) / 2;
+  const my = history.reduce((s, h) => s + h.total, 0) / history.length;
+  const slope = xs.reduce((s, x, i) => s + (x - mx) * (history[i].total - my), 0) / xs.reduce((s, x) => s + (x - mx) ** 2, 0);
+  const last = history[history.length - 1].total;
+  return { values: Array.from({ length: years + 1 }, (_, y) => last + slope * 12 * y), basis: "trend", months: history.length };
 }
 
 /** Writes the current net worth into the history entry of this month. */

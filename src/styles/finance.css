@@ -58,3 +58,9 @@
 .fin-tabs--small { margin: 0; }
 .fin-tabs--small button { padding: 3px 10px; font-size: var(--fs-xs); }
 .fin-sankey text.over { paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; fill: var(--text); }
+/* Value that is only taken over when confirmed */
+.fin-confirm { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 6px; }
+.fin-confirm__stamp { font-size: var(--fs-xs); color: var(--text-faint); white-space: nowrap; min-width: 92px; }
+.fin-confirm__actions { display: flex; gap: 2px; min-width: 92px; }
+.fin-confirm.dirty input { border-color: #f5b942; }
+.fin-confirm input[aria-invalid="true"] { border-color: #ff6b6b; }
