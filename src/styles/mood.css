@@ -73,7 +73,9 @@
   display: grid;
   gap: 3px;
   overflow-x: auto;
-  padding-bottom: var(--sp-2);
+  /* Room for the outline of the selected day, which scrolling would cut */
+  padding: 3px 3px var(--sp-2);
+  margin: -3px -3px 0;
 }
 .mood-row {
   display: grid;

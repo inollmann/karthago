@@ -3,7 +3,7 @@
 .wishes :is(input, select, textarea) {
   font: inherit; font-size: var(--fs-sm); color: var(--text); background: var(--surface-2); border: 1px solid transparent; border-radius: var(--r-sm); padding: 7px 9px; min-width: 0; color-scheme: dark light;
 }
-.wishes :is(input, select, textarea):focus-visible { outline: 2px solid #19f7c7; outline-offset: 1px; }
+.wishes :is(input, select, textarea):focus-visible { outline: 2px solid #19f7c7; outline-offset: -2px; }
 .wl-lists, .wl-items, .wl-options { list-style: none; margin: var(--sp-3) 0 0; padding: 0; display: grid; gap: 6px; }
 .wl-lists li { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px var(--sp-2); padding: 8px 10px; border-radius: var(--r-sm); background: var(--surface-2); }
 .wl-lists li.on { outline: 1px solid #19f7c7; }

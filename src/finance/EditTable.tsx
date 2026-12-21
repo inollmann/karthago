@@ -68,7 +68,10 @@ export function EditTable<T extends { id: string }>({
                   className="num"
                   aria-label={label}
                   inputMode="decimal"
-                  defaultValue={show(v, c.type)}
+                  // Zero shows as a placeholder, so typing needs no deleting first
+                  defaultValue={v === 0 ? "" : show(v, c.type)}
+                  placeholder={c.type === "money" ? "0,00" : "0"}
+                  onFocus={(e) => e.target.select()}
                   onBlur={(e) => set(r.id, c.key, parseAmount(e.target.value) ?? 0)}
                 />
               );

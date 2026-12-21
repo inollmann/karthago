@@ -27,7 +27,7 @@
 .cal-form input:not([type="checkbox"]), .cal-form select, .cal-form textarea, .cal-rows input:not([type="checkbox"]):not([type="color"]) {
   font: inherit; font-size: var(--fs-sm); color: var(--text); background: var(--surface-2); border: 1px solid transparent; border-radius: var(--r-sm); padding: 7px 9px; min-width: 0; color-scheme: dark light;
 }
-.cal-form :is(input, select, textarea):focus-visible, .cal-rows input:focus-visible { outline: 2px solid #19f7c7; outline-offset: 1px; }
+.cal-form :is(input, select, textarea):focus-visible, .cal-rows input:focus-visible { outline: 2px solid #19f7c7; outline-offset: -2px; }
 .cal-two { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-2); }
 .cal-form label.cal-check, .cal-check { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-sm); color: var(--text); }
 .cal-buttons { display: flex; flex-wrap: wrap; gap: var(--sp-2); }

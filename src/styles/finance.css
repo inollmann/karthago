@@ -1,7 +1,8 @@
 /* Module "Finanzen" */
 .fin .tag--error { color: #ff6b6b; }
 .fin :is(input, select) { font: inherit; font-size: var(--fs-sm); color: var(--text); background: var(--surface-2); border: 1px solid transparent; border-radius: var(--r-sm); padding: 7px 9px; min-width: 0; color-scheme: dark light; }
-.fin :is(input, select):focus-visible { outline: 2px solid #19f7c7; outline-offset: 1px; }
+/* Inside the field, so that scrolling tables do not cut the outline */
+.fin :is(input, select):focus-visible { outline: 2px solid #19f7c7; outline-offset: -2px; }
 .fin .num { text-align: right; font-variant-numeric: tabular-nums; }
 .fin-tabs { display: flex; flex-wrap: wrap; gap: 2px; margin-bottom: var(--sp-4); background: var(--surface); border-radius: var(--r-pill); padding: 3px; width: fit-content; max-width: 100%; }
 .fin-tabs button { border: 0; background: none; color: var(--text-dim); font: inherit; font-size: var(--fs-sm); padding: 6px 14px; border-radius: var(--r-pill); cursor: pointer; }
@@ -52,3 +53,8 @@
   .fin-ring { grid-template-columns: 1fr; justify-items: center; }
   .fin-bars li { grid-template-columns: 1fr; gap: 4px; }
 }
+.fin-savings { margin-top: var(--sp-5); padding-top: var(--sp-4); border-top: 1px solid var(--structure-2); }
+.fin-savings .fin-note { margin: var(--sp-1) 0 0; }
+.fin-tabs--small { margin: 0; }
+.fin-tabs--small button { padding: 3px 10px; font-size: var(--fs-xs); }
+.fin-sankey text.over { paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; fill: var(--text); }

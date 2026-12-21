@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { EMPTY, budgetUse, fixedPerMonth, incomePerMonth, monthly, parseAmount, projection, spendingByCategory, withSnapshot, type FinanceData } from "./model.ts";
+import { EMPTY, budgetUse, fixedPerMonth, incomePerMonth, leftIn, moneyFlow, monthly, parseAmount, projection, savingsPerMonth, spendingByCategory, withSnapshot, type FinanceData } from "./model.ts";
 
 const data: FinanceData = {
   ...EMPTY,
@@ -54,4 +54,30 @@ test("amounts in German and English notation", () => {
   assert.equal(parseAmount("-12,5"), -12.5);
   assert.equal(parseAmount("3,5 %"), 3.5);
   assert.equal(parseAmount("x"), undefined);
+});
+
+const saving: FinanceData = { ...data, savings: [{ id: "s", name: "ETF", amount: 200, interval: "monthly", asset: "k" }] };
+
+test("savings plans leave the budget but are no spending", () => {
+  assert.equal(savingsPerMonth(saving), 200);
+  assert.equal(spendingByCategory(saving, "2026-12").get("Sonstiges"), 120);
+  assert.equal(Math.round(leftIn(saving, "2026-12")), Math.round(3000 - fixedPerMonth(saving) - 120 - 200));
+  assert.equal(savingsPerMonth({ ...data, savings: undefined }), 0);
+});
+
+test("savings plans grow at the rate of their asset", () => {
+  const [now, oneYear] = projection(saving, 1);
+  assert.equal(now, 18000);
+  // 10000 at 5 %, plus 12 × 200 with a little interest
+  assert.ok(oneYear > 18000 + 500 + 2400 && oneYear < 18000 + 500 + 2460);
+});
+
+test("money flow from sources to single items", () => {
+  const f = moneyFlow(saving, "2026-12");
+  assert.deepEqual(f.sources, [{ name: "Gehalt", value: 3000 }]);
+  assert.deepEqual(f.categories.find((c) => c.name === "Sonstiges")?.items, [{ name: "Jacke", value: 120 }]);
+  assert.equal(f.savings.value, 200);
+  assert.equal(Math.round(f.rest), Math.round(leftIn(saving, "2026-12")));
+  assert.equal(f.deficit, 0);
+  assert.ok(moneyFlow({ ...saving, income: [] }, "2026-12").deficit > 0);
 });

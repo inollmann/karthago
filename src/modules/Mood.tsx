@@ -233,7 +233,8 @@ function Compare({ series }: { series: (number | null)[][] }) {
     H = 220,
     L = 28,
     B = 22;
-  const x = (m: number) => L + (m * (W - L - 8)) / 11;
+  // Room on the right for half of the label "Dez"
+  const x = (m: number) => L + (m * (W - L - 22)) / 11;
   const y = (v: number) => 8 + ((10 - v) * (H - B - 8)) / 10;
   return (
     <svg className="mood-compare" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Monatsdurchschnitte je Jahr">

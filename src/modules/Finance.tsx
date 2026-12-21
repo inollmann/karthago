@@ -10,11 +10,15 @@ import {
   budgetUse,
   fixedPerMonth,
   incomePerMonth,
+  leftIn,
+  moneyFlow,
   monthly,
   netWorth,
   newId,
   parseAmount,
   projection,
+  purchasesIn,
+  savingsPerMonth,
   spendingByCategory,
   withSnapshot,
   type FinanceData,
@@ -78,6 +82,27 @@ export function Finance() {
             ]}
             extra={(r) => eur(monthly(r.amount, r.interval))}
           />
+          <div className="fin-savings">
+            <div className="panel-head">
+              <span className="label">Sparpläne</span>
+              <span className="tag">{eur(savingsPerMonth(data))} pro Monat</span>
+            </div>
+            <p className="fin-note">Gehen vom monatlichen Budget ab, zählen aber nicht als Ausgabe, sondern fließen in eine Anlage und in die Prognose.</p>
+            <EditTable
+              rows={data.savings ?? []}
+              onChange={set("savings")}
+              onAdd={() => update((d) => ({ ...d, savings: [...(d.savings ?? []), { id: newId(), name: "", amount: 0, interval: "monthly", asset: "" }] }))}
+              addLabel="Sparplan"
+              empty="Noch keine Sparpläne, z. B. ein ETF-Sparplan."
+              columns={[
+                { key: "name", label: "Name", type: "text", width: "2fr" },
+                { key: "amount", label: "Betrag €", type: "money" },
+                { key: "interval", label: "Intervall", type: "select", options: INTERVALS },
+                { key: "asset", label: "Fließt in", type: "select", options: Object.fromEntries([["", "Keine Anlage"], ...data.assets.map((a) => [a.id, a.name || "Ohne Namen"])]) },
+              ]}
+              extra={(r) => eur(monthly(r.amount, r.interval))}
+            />
+          </div>
           <Categories data={data} update={update} />
         </section>
       )}
@@ -158,7 +183,9 @@ function Overview({ data, color }: { data: FinanceData; color: (c: string) => st
   const spent = spendingByCategory(data, month);
   const parts = [...spent].filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).map(([name, value]) => ({ name, value, color: color(name) }));
   const income = incomePerMonth(data);
-  const total = parts.reduce((s, p) => s + p.value, 0);
+  const left = leftIn(data, month);
+  const flow = useMemo(() => moneyFlow(data, month), [data, month]);
+  const [detail, setDetail] = useState(false);
   const proj = useMemo(() => projection(data, 10), [data]);
   return (
     <div className="grid">
@@ -166,8 +193,9 @@ function Overview({ data, color }: { data: FinanceData; color: (c: string) => st
         <dl className="fin-kpis">
           <div><dt>Einnahmen / Monat</dt><dd>{eur(income)}</dd></div>
           <div><dt>Fixkosten / Monat</dt><dd>{eur(fixedPerMonth(data))}</dd></div>
-          <div><dt>Käufe diesen Monat</dt><dd>{eur(data.purchases.filter((p) => p.date.startsWith(month)).reduce((s, p) => s + p.amount, 0))}</dd></div>
-          <div><dt>Übrig diesen Monat</dt><dd className={income - total < 0 ? "neg" : ""}>{eur(income - total)}</dd></div>
+          <div><dt>Sparpläne / Monat</dt><dd>{eur(savingsPerMonth(data))}</dd></div>
+          <div><dt>Käufe diesen Monat</dt><dd>{eur(purchasesIn(data, month))}</dd></div>
+          <div><dt>Übrig diesen Monat</dt><dd className={left < 0 ? "neg" : ""}>{eur(left)}</dd></div>
           <div><dt>Nettovermögen</dt><dd>{eur(netWorth(data))}</dd></div>
         </dl>
       </section>
@@ -186,9 +214,15 @@ function Overview({ data, color }: { data: FinanceData; color: (c: string) => st
           <p className="fin-empty">Noch keine Ausgaben in diesem Monat.</p>
         )}
       </section>
-      <section className="panel span-7">
-        <div className="panel-head"><span className="label">Geldfluss diesen Monat</span></div>
-        <Sankey income={income} parts={parts} />
+      <section className={`panel ${detail ? "span-12" : "span-7"}`}>
+        <div className="panel-head">
+          <span className="label">Geldfluss diesen Monat</span>
+          <div className="fin-tabs fin-tabs--small" role="group" aria-label="Detailgrad">
+            <button type="button" className={detail ? "" : "on"} aria-pressed={!detail} onClick={() => setDetail(false)}>Kategorien</button>
+            <button type="button" className={detail ? "on" : ""} aria-pressed={detail} onClick={() => setDetail(true)}>Einzelposten</button>
+          </div>
+        </div>
+        <Sankey flow={flow} color={color} detail={detail} />
       </section>
       <section className="panel span-12">
         <div className="panel-head">
@@ -196,7 +230,7 @@ function Overview({ data, color }: { data: FinanceData; color: (c: string) => st
           <span className="tag">in 10 Jahren etwa {eur(proj[10])}</span>
         </div>
         <WorthChart history={data.history} projection={proj} />
-        <p className="fin-note">Durchgezogen: festgehaltene Monate. Gestrichelt: Prognose aus den Zinssätzen, ohne neue Sparbeträge.</p>
+        <p className="fin-note">Durchgezogen: festgehaltene Monate. Gestrichelt: Prognose aus den Zinssätzen und den Sparplänen.</p>
       </section>
       {data.budgets.length > 0 && <BudgetBars data={data} />}
     </div>
@@ -259,7 +293,7 @@ function Budgets({ data, update, set }: { data: FinanceData; update: Update; set
             <li key={b.id}>
               <div className="fin-budget-head">
                 <input value={b.name} onChange={(e) => change(b.id, { name: e.target.value })} aria-label="Name des Budgets" />
-                <input key={`${b.id}-${b.limit}`} className="num" defaultValue={b.limit.toLocaleString("de-DE")} inputMode="decimal" aria-label="Grenze pro Monat in Euro" onBlur={(e) => change(b.id, { limit: parseAmount(e.target.value) ?? 0 })} />
+                <input key={`${b.id}-${b.limit}`} className="num" defaultValue={b.limit ? b.limit.toLocaleString("de-DE") : ""} placeholder="0" onFocus={(e) => e.target.select()} inputMode="decimal" aria-label="Grenze pro Monat in Euro" onBlur={(e) => change(b.id, { limit: parseAmount(e.target.value) ?? 0 })} />
                 <span>€ / Monat</span>
                 <button className="icon-btn" type="button" aria-label={`${b.name} löschen`} onClick={() => set(data.budgets.filter((x) => x.id !== b.id))}>×</button>
               </div>
