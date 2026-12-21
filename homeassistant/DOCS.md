@@ -2,7 +2,7 @@
 
 Persönliche, modulare Organisation für den Haushalt.
 
-> Früher Stand: Alle Werte sind Demo-Daten, und es werden keine echten Geräte geschaltet.
+> Früher Stand. Die Wohnung zeigt und schaltet die Geräte aus der eigenen `home.json`; die übrigen Module speichern ihre Daten in der App.
 
 ## Einrichten
 
@@ -15,6 +15,10 @@ Nach fünf falschen Passwörtern muss man warten, zuerst 30 Sekunden, danach jew
 ## Eigene Wohnung
 
 Ohne eigene Dateien zeigt Karthago eine erfundene Beispielwohnung. Für die eigene Wohnung `home.json` und optional `model.glb` in den Ordner dieser App unter `app_configs` (früher `addon_configs`) kopieren, zum Beispiel über Samba. Der Ordnername endet auf `_karthago`. Danach die Seite neu laden, ein Neustart ist nicht nötig.
+
+## Smart Home
+
+Die App spricht über den Supervisor mit Home Assistant, ein eigenes Token ist nicht nötig. Sie liest nur die Geräte, die in `home.json` stehen, und kann nur Lichter, Szenen, Heizungen, Saugroboter und die eingetragenen Schalter bedienen. Ohne eigene `home.json` zeigt die Wohnung erfundene Werte und das Schild „Demo“.
 
 ## Sicherheit
 

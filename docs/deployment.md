@@ -60,7 +60,17 @@ To update, raise the version (see [Releases](#releases)), pack and copy again. H
 
 ### From the repository
 
-Once the repository and the image are public, its address can be added under *Repositories* in the app store, and updates arrive on their own.
+1. In the app store, open *Repositories* in the menu and add `https://github.com/inollmann/karthago`.
+2. Install *Karthago*, enter a password in its configuration and start it.
+3. For your own home, copy `home.json` and `model.glb` into the folder of the app that ends in `_karthago` in the share `app_configs`.
+
+New versions appear as updates once their image is published (see [Releases](#releases)).
+
+### Smart home
+
+The app has `homeassistant_api` set, so it reaches Home Assistant through the Supervisor without a token of its own. Outside Home Assistant, set `KARTHAGO_HA_URL` (such as `http://homeassistant.local:8123`) and `KARTHAGO_HA_TOKEN` or `KARTHAGO_HA_TOKEN_FILE` with a long-lived access token. Without them the flat view shows the demo.
+
+The server (`server/ha.mjs`) keeps one WebSocket connection. It passes on only the entities named in `home.json`, and only a few of their attributes, and turns only the commands of the flat view into service calls. The browser never sees the token.
 
 ## Without a container
 
@@ -106,7 +116,7 @@ Do not use *Funnel*: it makes the same address public to the whole internet.
 
 ## Releases
 
-The version is in `package.json` and `homeassistant/config.yaml`, and both must match. Every push to `main` and every pull request builds the image for both platforms. A tag such as `v0.1.0` also publishes it to `ghcr.io/inollmann/karthago`.
+The version is in `package.json` and `homeassistant/config.yaml`, and both must match. Every push to `main` and every pull request builds the image for both platforms. A tag such as `v0.1.0` also publishes it to `ghcr.io/inollmann/karthago`. The package on GitHub must be public, so that Home Assistant can pull it without a login.
 
 ## Data of the modules
 

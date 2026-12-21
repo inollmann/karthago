@@ -1,5 +1,5 @@
 name: Karthago
-version: "0.2.0"
+version: "0.3.0"
 slug: karthago
 description: Persönliche Organisation und Smart Home in 3D
 url: https://github.com/inollmann/karthago
@@ -16,6 +16,8 @@ map:
   - type: app_config
     path: /config
 tmpfs: true
+# Controls the devices named in home.json through the Supervisor
+homeassistant_api: true
 options:
   password: null
 schema:

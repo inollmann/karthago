@@ -2,7 +2,7 @@
 
 The module (`/wohnung`) controls the smart home devices through a 3D model of the flat. It is meant to be simpler and faster than a typical 3D dashboard in Home Assistant.
 
-> Status: first version of the interface, for review. All values are invented and **no real device is switched**. The page shows a "Demo" tag for this reason.
+> Status: first version. With a connection to Home Assistant on the server (see [deployment.md](deployment.md#smart-home)) the page shows and switches the real devices. Without one, all values are invented, no device is switched and the page shows a "Demo" tag.
 
 ## Your own home
 
@@ -80,7 +80,9 @@ Further decisions:
 | `src/flat/home.ts` | Loads `home.json` before the app starts, falls back to the example |
 | `src/flat/home.schema.json`, `validate.ts` | The format and its check with German messages |
 | `src/flat/devices.ts` | Rooms and devices with all defaults filled in |
-| `src/flat/client.ts` | `FlatClient`, the only door to the devices, and the demo client |
+| `src/flat/client.ts` | `FlatClient`, the only door to the devices: live client and demo client |
+| `src/flat/live.ts` | Home Assistant states to the state of the view |
+| `server/ha.mjs` | Bridge to Home Assistant: allowed entities and commands |
 | `src/flat/FlatPage.tsx` | The page: layout, selected room, peeking |
 | `src/flat/Panel.tsx` | Panel contents: overview, room, lamp details |
 | `src/flat/scene/CameraRig.tsx` | Frames a room in the area the panel leaves free |
@@ -132,9 +134,6 @@ Objects named in `home.json` stay separate; all others are joined and lose their
 
 ## Postponed decisions
 
-The connection to real devices is on hold. These points are open:
-
 - Who in the household may control what. There is one password for now.
-- The live client. Proposed design: the Karthago backend holds the Home Assistant token and accepts only the commands in `client.ts`. The browser never sees the token. The interface reacts immediately and rolls back if a command fails.
 
 Ideas for later: an editor for rooms and devices inside Karthago, switching storeys in the 3D view, pre-rendered light per lamp for more realistic images, effects of the TV light strip, the vacuum's position on the floor.

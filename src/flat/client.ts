@@ -2,14 +2,16 @@
  * The only door between the UI and the devices.
  *
  * The UI reads a snapshot and sends commands; it never talks to Home
- * Assistant itself. For now DemoClient keeps an invented state in memory. A
- * live client will talk to the Karthago backend, which holds the Home
- * Assistant token and only accepts this list of commands. It must apply a
- * command immediately and roll back if the backend reports a failure.
+ * Assistant itself. The client asks the Karthago server for the states
+ * (server/ha.mjs), which holds the Home Assistant token and only accepts this
+ * list of commands. A command shows at once and is rolled back when the server
+ * reports a failure. Without a connection on the server, DemoClient keeps an
+ * invented state in memory.
  */
 import { useSyncExternalStore } from "react";
 import { devices, lights, openings, rooms, scenes, type RoomId } from "@/flat/devices";
 import { home } from "@/flat/home";
+import { fromEntities, type Entity, type LiveDefs } from "@/flat/live";
 
 export type LightState = {
   on: boolean;
@@ -136,7 +138,78 @@ class DemoClient implements FlatClient {
   }
 }
 
-export const flatClient: FlatClient = new DemoClient();
+const liveDefs: LiveDefs = {
+  lights,
+  openings,
+  devices,
+  sensors: rooms.flatMap((r) => [r.sensors.temperature, r.sensors.humidity, r.sensors.co2]).filter((id): id is string => !!id),
+  presence: rooms.flatMap((r) => (r.sensors.presence ? [r.sensors.presence] : [])),
+};
+
+/** How long a sent command overlays the states, until Home Assistant has reported back */
+const SETTLE = 1500;
+
+/** Shows the demo until the server delivers states from Home Assistant */
+class Client implements FlatClient {
+  mode: "demo" | "live" = "demo";
+  private demo = new DemoClient();
+  private raw: Record<string, Entity> = {};
+  private pending: { command: Command }[] = [];
+  private live: FlatState | null = null;
+  private listeners = new Set<() => void>();
+
+  constructor() {
+    if (typeof EventSource === "undefined") return;
+    const events = new EventSource(`${import.meta.env.BASE_URL}api/ha/events`);
+    events.addEventListener("states", (e) => {
+      this.raw = JSON.parse(e.data);
+      this.mode = "live";
+      this.update();
+    });
+    events.addEventListener("state", (e) => {
+      const { id, state } = JSON.parse(e.data);
+      this.raw = { ...this.raw, [id]: state };
+      this.update();
+    });
+    // No bridge on the server (404): stay with the demo
+    events.onerror = () => {
+      if (this.mode === "demo" && events.readyState === EventSource.CLOSED) events.close();
+    };
+    this.demo.subscribe(() => this.mode === "demo" && this.notify());
+  }
+
+  snapshot = () => (this.mode === "live" && this.live ? this.live : this.demo.snapshot());
+  subscribe = (l: () => void) => {
+    this.listeners.add(l);
+    return () => void this.listeners.delete(l);
+  };
+  send = (command: Command) => {
+    if (this.mode === "demo") return this.demo.send(command);
+    const entry = { command };
+    this.pending.push(entry);
+    this.update();
+    const done = () => {
+      this.pending = this.pending.filter((p) => p !== entry);
+      this.update();
+    };
+    fetch(`${import.meta.env.BASE_URL}api/ha/command`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(command),
+    })
+      .then((res) => (res.ok ? window.setTimeout(done, SETTLE) : done()))
+      .catch(done);
+  };
+  private update() {
+    this.live = this.pending.reduce((s, p) => reduce(s, p.command), fromEntities(this.raw, liveDefs) as FlatState);
+    this.notify();
+  }
+  private notify() {
+    this.listeners.forEach((l) => l());
+  }
+}
+
+export const flatClient: FlatClient = new Client();
 
 export const useFlatState = () => useSyncExternalStore(flatClient.subscribe, flatClient.snapshot);
 

@@ -29,5 +29,6 @@ server.listen(config.port, () => {
   console.log(`Karthago listens on port ${config.port}, base path ${base}`);
   console.log(`Own home: ${files.length ? files.join(", ") : "none, the example is shown"}`);
   console.log(`Login: ${config.auth ? "on" : "off (KARTHAGO_AUTH=off)"}`);
+  console.log(`Home Assistant: ${config.ha ? config.ha.ws.replace(/\/\/[^/]*@/, "//") : "not configured, the flat view shows the demo"}`);
 });
-for (const signal of ["SIGTERM", "SIGINT"]) process.on(signal, () => (server.close(() => process.exit(0)), server.closeIdleConnections()));
+for (const signal of ["SIGTERM", "SIGINT"]) process.on(signal, () => (server.close(() => process.exit(0)), server.closeAllConnections()));

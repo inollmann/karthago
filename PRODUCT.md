@@ -69,8 +69,8 @@ Confirmed modules:
   - A colour scale from 0 = dark red to 10 = dark green.
 - **Flat (smart home):**
   - Controls Home Assistant devices through an immersive 3D model of the user's flat. It must be simpler, faster and more comfortable than a typical Home Assistant dashboard.
-  - A first version of the interface exists with demo data. See [docs/flat.md](docs/flat.md).
-  - The connection to Home Assistant is still missing. One password protects the whole app.
+  - A first version exists. It shows and switches the devices through the Karthago server, which holds the Home Assistant token. See [docs/flat.md](docs/flat.md).
+  - One password protects the whole app.
   - The home is described by data, not code: rooms, devices and an optional 3D model live in the git-ignored folder `home/`. The repository only contains an invented example, so anyone can set up their own flat or house.
 
 **Start page (3D city):**

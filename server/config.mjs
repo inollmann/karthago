@@ -7,13 +7,18 @@
  *   KARTHAGO_PASSWORD       the password, or
  *   KARTHAGO_PASSWORD_FILE  a file that contains it (Docker secrets)
  *   KARTHAGO_AUTH=off       no login, for use behind an own login proxy
+ *   KARTHAGO_HA_URL         Home Assistant, e.g. http://homeassistant.local:8123, with
+ *   KARTHAGO_HA_TOKEN       a long-lived access token, or
+ *   KARTHAGO_HA_TOKEN_FILE  a file that contains it
  *
  * As a Home Assistant app, the password comes from the app's options
- * (/data/options.json) unless one of the variables is set.
+ * (/data/options.json) unless one of the variables is set, and Home Assistant
+ * is reached through the Supervisor.
  */
 import { existsSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { haConfig } from "./ha.mjs";
 
 function readPassword(env, data) {
   if (env.KARTHAGO_PASSWORD) return env.KARTHAGO_PASSWORD;
@@ -35,5 +40,6 @@ export function loadConfig(env = process.env) {
     data,
     auth: env.KARTHAGO_AUTH !== "off",
     password: readPassword(env, data),
+    ha: haConfig(env),
   };
 }

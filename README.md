@@ -4,7 +4,7 @@
 
 Karthago is a personal, modular, self-hosted organisation tool for the household. It covers finances, calendar, wish lists, mood tracking and the smart home, with user-defined custom modules planned. It opens on a 3D model of ancient Carthage in which each landmark leads to a module.
 
-> Status: early. The app shell, the 3D start page, the overview dashboard, a first version of the smart home interface and a password login exist. The other modules are placeholders, and the overview dashboard still shows synthetic demo data.
+> Status: early. The app shell, the 3D start page, the overview dashboard, a first version of the smart home interface with Home Assistant control and a password login exist. The other modules are placeholders, and the overview dashboard still shows synthetic demo data.
 
 The GUI is in German for now; English will follow. Code and documentation are in English.
 
@@ -20,7 +20,7 @@ The GUI is in German for now; English will follow. Code and documentation are in
   | Kalender | Works: month view, one-off, multi-day and recurring events, categories with colours, people, birthdays with reminders |
   | Wunschlisten | Works: several lists, wishes with priority and notes, model options with price, link and note, totals, search on idealo.de |
   | Mood-Tracker | Works: daily rating, year view, monthly averages, comparison of years |
-  | Wohnung (smart home in a 3D model of the flat) | First version of the interface, with demo data. See [docs/flat.md](docs/flat.md) |
+  | Wohnung (smart home in a 3D model of the flat) | First version, controls Home Assistant, demo without it. See [docs/flat.md](docs/flat.md) |
   | Custom-Module | Placeholder |
 
 - **Assignment of landmarks to modules**, configurable in *Einstellungen → Stadt*.

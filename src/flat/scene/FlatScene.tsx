@@ -38,7 +38,7 @@ export default function FlatScene({ state, room, dark, insets, peek, onReady, ..
       dpr={[1, 2]}
       shadows
       camera={{ fov: 32, near: 1, far: 150 }}
-      gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
+      gl={{ antialias: true, alpha: true, stencil: true, powerPreference: "high-performance" }}
       onCreated={({ gl }) => {
         gl.toneMapping = THREE.NeutralToneMapping;
       }}

@@ -11,6 +11,7 @@ import { Auth, MIN_PASSWORD } from "./auth.mjs";
 import { find, send } from "./files.mjs";
 import { loginPage, setupPage } from "./pages.mjs";
 import { handleStore } from "./store.mjs";
+import { createBridge } from "./ha.mjs";
 
 const COOKIE = "karthago_session";
 const NO_STORE = "no-store";
@@ -78,6 +79,7 @@ export async function createApp(config, authOptions = {}) {
     auth = new Auth({ password: config.password, data: config.data, ...authOptions });
     await auth.init();
   }
+  const bridge = config.ha ? createBridge({ ...config.ha, homeDir: config.home }) : null;
   if (config.auth && !passwordOk)
     console.error(`Karthago: no password set, or shorter than ${MIN_PASSWORD} characters. Everything stays locked.`);
 
@@ -159,6 +161,7 @@ export async function createApp(config, authOptions = {}) {
     }
     if (read && path.startsWith("/auth/")) return redirect(res, "/");
     if (await handleStore(req, res, path, config.data)) return;
+    if (bridge && (await bridge.handle(req, res, path))) return;
     if (path.startsWith("/api/")) {
       res.writeHead(404, { "Cache-Control": NO_STORE });
       return res.end();
@@ -192,6 +195,7 @@ export async function createApp(config, authOptions = {}) {
       res.end();
     });
   });
+  server.on("close", () => bridge?.close());
   server.headersTimeout = 20_000;
   server.requestTimeout = 60_000;
   return { server, base };

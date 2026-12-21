@@ -12,7 +12,7 @@ import type { FlatState } from "@/flat/client";
 import { shownLights, shownOpenings } from "@/flat/devices";
 import { HOME_URL, home } from "@/flat/home";
 import { buildBoxModel } from "@/flat/scene/BoxModel";
-import { MAX_LIGHTS, lightSources, patchMaterial } from "@/flat/scene/materials";
+import { MAX_LIGHTS, addCaps, markFurniture, lightSources, patchMaterial } from "@/flat/scene/materials";
 
 type Part = { object: THREE.Object3D; base: THREE.Matrix4 };
 export type Prepared = {
@@ -21,6 +21,8 @@ export type Prepared = {
   glow: Map<string, THREE.MeshStandardMaterial[]>;
   /** Objects that move, per opening id */
   parts: Map<string, Part[]>;
+  /** Cap plane for cut walls, only for model files */
+  caps?: THREE.Mesh;
   /** Metres per unit */
   scale: number;
 };
@@ -53,7 +55,10 @@ function prepareFile(scene: THREE.Group): Prepared {
     o.receiveShadow = true;
     patchMaterial(m);
   });
-  return (scene.userData.ready = { scene, glow, parts, scale: home.model!.scale ?? 1 });
+  scene.updateMatrixWorld(true);
+  markFurniture(scene, home.model!.scale ?? 1);
+  const caps = addCaps(scene);
+  return (scene.userData.ready = { scene, caps, glow, parts, scale: home.model!.scale ?? 1 });
 }
 
 type ModelProps = { state: FlatState; onReady: () => void };
@@ -88,7 +93,7 @@ function SimpleModel(props: ModelProps) {
   return <LiveModel model={useMemo(buildBoxModel, [])} {...props} />;
 }
 
-function LiveModel({ model: { scene, glow, parts, scale }, state, onReady }: ModelProps & { model: Prepared }) {
+function LiveModel({ model: { scene, caps, glow, parts, scale }, state, onReady }: ModelProps & { model: Prepared }) {
   const gl = useThree((s) => s.gl);
   const invalidate = useThree((s) => s.invalidate);
   const angles = useRef<Record<string, number>>({});
@@ -139,7 +144,12 @@ function LiveModel({ model: { scene, glow, parts, scale }, state, onReady }: Mod
     }
   });
 
-  return <primitive object={scene} scale={scale} />;
+  return (
+    <>
+      <primitive object={scene} scale={scale} />
+      {caps && <primitive object={caps} />}
+    </>
+  );
 }
 
 let haloTexture: THREE.Texture | null = null;
