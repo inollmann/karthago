@@ -26,9 +26,18 @@ export const rooms = home.rooms.map((r) => {
   // The centre of the bounds can lie outside an angled room, the largest rectangle cannot
   const [x0, z0, x1, z1] = [...r.area].sort((a, b) => (b[2] - b[0]) * (b[3] - b[1]) - (a[2] - a[0]) * (a[3] - a[1]))[0];
   const labelAt: V3 = r.labelAt ?? [(x0 + x1) / 2, 0.6, (z0 + z1) / 2];
-  return { ...r, level: r.level ?? 0, bounds, labelAt, sensors: r.sensors ?? {} };
+  const s = r.sensors ?? {};
+  const ids = (v?: string | string[]) => (v === undefined ? [] : [v].flat());
+  const sensors = { temperature: ids(s.temperature), humidity: ids(s.humidity), co2: ids(s.co2), presence: s.presence };
+  return { ...r, level: r.level ?? 0, bounds, labelAt, sensors };
 });
 export type RoomDef = (typeof rooms)[number];
+/** Average of the sensors that report a value, undefined without one */
+export function sensorValue(values: Record<string, number>, ids: string[]) {
+  const known = ids.map((id) => values[id]).filter((v) => v !== undefined && Number.isFinite(v));
+  return known.length ? known.reduce((a, b) => a + b, 0) / known.length : undefined;
+}
+
 export const roomById: Record<RoomId, RoomDef> = Object.fromEntries(rooms.map((r) => [r.id, r]));
 
 export const lights = (home.lights ?? []).map((l) => ({

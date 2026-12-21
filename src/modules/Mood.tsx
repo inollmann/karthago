@@ -26,11 +26,35 @@ function monthAverages(days: Record<string, number>, year: number) {
   return MONTHS.map((_, m) => avg(Object.entries(days).filter(([k]) => k.startsWith(`${year}-${pad(m + 1)}-`)).map(([, v]) => v)));
 }
 
+/** Ratings from a JSON file: { "days": { "2025-01-31": 4 } } or the plain object */
+export function parseMoodFile(text: string): Record<string, number> {
+  const data = JSON.parse(text);
+  const days = data?.days ?? data;
+  if (typeof days !== "object" || days === null) throw new Error("no days");
+  const out: Record<string, number> = {};
+  for (const [k, v] of Object.entries(days))
+    if (/^\d{4}-\d{2}-\d{2}$/.test(k) && Number.isInteger(v) && (v as number) >= 0 && (v as number) <= 10) out[k] = v as number;
+  return out;
+}
+
 export function Mood() {
   const { value, update, state } = useStore<MoodData>("mood", { days: {} });
   const days = value.days;
   const [selected, setSelected] = useState(todayKey);
   const [year, setYear] = useState(() => new Date().getFullYear());
+  const [imported, setImported] = useState<string | null>(null);
+
+  const importFile = async (file: File | undefined) => {
+    if (!file) return;
+    try {
+      const found = parseMoodFile(await file.text());
+      const count = Object.keys(found).length;
+      update((old) => ({ days: { ...old.days, ...found } }));
+      setImported(count ? `${count} Tage importiert` : "Keine gültigen Einträge gefunden");
+    } catch {
+      setImported("Die Datei ist kein gültiges JSON");
+    }
+  };
 
   const rate = (v: number | null) =>
     update((old) => {
@@ -59,9 +83,16 @@ export function Mood() {
           <h1>Mood-Tracker</h1>
           <p className="sub">Eine Bewertung pro Tag, von 0 bis 10.</p>
         </div>
-        <span className={`tag${state === "fehler" ? " tag--error" : ""}`} role="status">
-          {SAVE_LABEL[state]}
-        </span>
+        <div className="mood-actions">
+          {imported && <span className="sub" role="status">{imported}</span>}
+          <label className="btn btn--quiet" title="JSON-Datei mit Bewertungen pro Tag; vorhandene Tage werden überschrieben">
+            Importieren
+            <input type="file" accept="application/json,.json" hidden onChange={(e) => (importFile(e.target.files?.[0]), (e.target.value = ""))} />
+          </label>
+          <span className={`tag${state === "fehler" ? " tag--error" : ""}`} role="status">
+            {SAVE_LABEL[state]}
+          </span>
+        </div>
       </div>
 
       <div className="grid">

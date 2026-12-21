@@ -8,7 +8,7 @@ import { Environment, Html, Lightformer } from "@react-three/drei";
 import * as THREE from "three";
 import type { FlatState } from "@/flat/client";
 import { lampColor } from "@/flat/color";
-import { outline, shownLights, shownOpenings, shownRooms, type RoomId } from "@/flat/devices";
+import { outline, shownLights, shownOpenings, sensorValue, shownRooms, type RoomId } from "@/flat/devices";
 import { CameraRig, type Insets, type Peek } from "@/flat/scene/CameraRig";
 import { uniforms } from "@/flat/scene/materials";
 import { Lamps, Model } from "@/flat/scene/Model";
@@ -107,14 +107,14 @@ function Markers({ state, room, dimming }: { state: FlatState; room: RoomId | nu
     <>
       {!room &&
         shownRooms.map((r) => {
-          const t = r.sensors.temperature ? state.sensors[r.sensors.temperature] : undefined;
+          const t = sensorValue(state.sensors, r.sensors.temperature);
           const here = r.sensors.presence && state.presence[r.sensors.presence];
           return (
             <Html key={r.id} position={r.labelAt} center zIndexRange={[4, 0]} style={PASSIVE}>
               <div className="flat-label">
                 {here && <span className="flat-label__here" />}
                 <span>{r.label}</span>
-                {t !== undefined && <span className="flat-label__temp">{t.toLocaleString("de-DE", { maximumFractionDigits: 0 })}°</span>}
+                {t !== undefined && <span className="flat-label__temp">{t.toLocaleString("de-DE", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}°</span>}
               </div>
             </Html>
           );

@@ -67,7 +67,7 @@ function demoState(): FlatState {
     open: Object.fromEntries(openings.map((o) => [o.id, open.has(o.id)])),
     sensors: {
       ...Object.fromEntries(
-        rooms.flatMap(({ sensors: s }) => [[s.temperature, 21], [s.humidity, 50], [s.co2, 700]] as const).filter(([id]) => id !== undefined),
+        rooms.flatMap(({ sensors: s }) => [...s.temperature.map((id) => [id, 21]), ...s.humidity.map((id) => [id, 50]), ...s.co2.map((id) => [id, 700])]),
       ),
       ...demo.sensors,
     },
@@ -142,7 +142,7 @@ const liveDefs: LiveDefs = {
   lights,
   openings,
   devices,
-  sensors: rooms.flatMap((r) => [r.sensors.temperature, r.sensors.humidity, r.sensors.co2]).filter((id): id is string => !!id),
+  sensors: rooms.flatMap((r) => [...r.sensors.temperature, ...r.sensors.humidity, ...r.sensors.co2]),
   presence: rooms.flatMap((r) => (r.sensors.presence ? [r.sensors.presence] : [])),
 };
 

@@ -28,7 +28,8 @@ export type HomeFile = {
     level?: number;
     labelAt?: V3;
     floorColor?: string;
-    sensors?: { temperature?: string; humidity?: string; co2?: string; presence?: string };
+    /** Entity ids; several sensors of one kind are averaged */
+    sensors?: { temperature?: string | string[]; humidity?: string | string[]; co2?: string | string[]; presence?: string };
   }[];
   lights?: {
     id: string;

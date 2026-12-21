@@ -38,9 +38,9 @@
             "additionalProperties": false,
             "description": "Entity ids",
             "properties": {
-              "temperature": { "type": "string" },
-              "humidity": { "type": "string" },
-              "co2": { "type": "string" },
+              "temperature": { "$ref": "#/$defs/sensorIds" },
+              "humidity": { "$ref": "#/$defs/sensorIds" },
+              "co2": { "$ref": "#/$defs/sensorIds" },
               "presence": { "type": "string" }
             }
           }
@@ -195,6 +195,10 @@
   "$defs": {
     "point": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "number" }, "description": "[x, y, z]" },
     "rect": { "type": "array", "minItems": 4, "maxItems": 4, "items": { "type": "number" }, "description": "[x0, z0, x1, z1]" },
-    "color": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" }
+    "color": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+    "sensorIds": {
+      "description": "One entity id, or several whose values are averaged",
+      "oneOf": [{ "type": "string" }, { "type": "array", "minItems": 1, "items": { "type": "string" } }]
+    }
   }
 }

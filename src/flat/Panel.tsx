@@ -2,7 +2,7 @@
 import { useRef, type CSSProperties, type ReactNode } from "react";
 import { flatClient, litLights, openOpenings, type FlatState, type LightState } from "@/flat/client";
 import { kelvinToHex, lampColor } from "@/flat/color";
-import { devices, lightById, lights, roomById, scenes, type DeviceDef, type LightDef, type RoomId } from "@/flat/devices";
+import { devices, lightById, lights, roomById, scenes, sensorValue, type DeviceDef, type LightDef, type RoomId } from "@/flat/devices";
 import {
   Bot,
   ChevronLeft,
@@ -206,7 +206,7 @@ export function OverviewPanel({ state, onDetails }: { state: FlatState; onDetail
 
 export function RoomPanel({ room, state, onDetails }: { room: RoomId; state: FlatState; onDetails: (id: string) => void }) {
   const { sensors } = roomById[room];
-  const value = (id?: string) => (id ? state.sensors[id] : undefined);
+  const value = (ids: string[]) => sensorValue(state.sensors, ids);
   const t = value(sensors.temperature);
   const h = value(sensors.humidity);
   const co2 = value(sensors.co2);
@@ -219,8 +219,8 @@ export function RoomPanel({ room, state, onDetails }: { room: RoomId; state: Fla
     <>
       <div className="flat-climate">
         {t !== undefined && <span><Thermometer />{num(t)} °C</span>}
-        {h !== undefined && <span><Droplets />{h} %</span>}
-        {co2 !== undefined && <span><Wind />{co2} ppm CO₂</span>}
+        {h !== undefined && <span><Droplets />{Math.round(h)} %</span>}
+        {co2 !== undefined && <span><Wind />{Math.round(co2)} ppm CO₂</span>}
         {here && <span><UserRound />anwesend</span>}
         {t === undefined && h === undefined && co2 === undefined && <span>Keine Klimasensoren</span>}
       </div>

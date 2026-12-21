@@ -33,7 +33,7 @@ export function homeRules(home) {
     ...devices.keys(),
     ...scenes,
     ...(home.openings ?? []).map((o) => o.id),
-    ...(home.rooms ?? []).flatMap((r) => Object.values(r.sensors ?? {})),
+    ...(home.rooms ?? []).flatMap((r) => Object.values(r.sensors ?? {}).flat()),
     ...(home.devices ?? []).flatMap((d) => [d.battery, d.remaining]),
   ]);
   entities.delete(undefined);

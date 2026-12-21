@@ -156,3 +156,13 @@
 .mood-keys .k1 { color: var(--text); opacity: 0.75; }
 .mood-keys .k2 { color: var(--text); opacity: 0.45; }
 .mood-keys .k3 { color: var(--text); opacity: 0.25; }
+
+.mood-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.mood-actions label {
+  cursor: pointer;
+}
