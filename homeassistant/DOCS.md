@@ -12,6 +12,10 @@ Persönliche, modulare Organisation für den Haushalt.
 
 Nach fünf falschen Passwörtern muss man warten, zuerst 30 Sekunden, danach jeweils doppelt so lange.
 
+## Als App installieren
+
+Über HTTPS, zum Beispiel mit Tailscale Serve, lässt sich Karthago wie eine App installieren: in Chrome und Edge über das Installieren-Symbol in der Adressleiste, auf Android über **Menü → Zum Startbildschirm hinzufügen**, auf iPhone und iPad in Safari über **Teilen → Zum Home-Bildschirm**. Über `http://` geht das nicht.
+
 ## Eigene Wohnung
 
 Ohne eigene Dateien zeigt Karthago eine erfundene Beispielwohnung. Für die eigene Wohnung `home.json` und optional `model.glb` in den Ordner dieser App unter `app_configs` (früher `addon_configs`) kopieren, zum Beispiel über Samba. Der Ordnername endet auf `_karthago`. Danach die Seite neu laden, ein Neustart ist nicht nötig.

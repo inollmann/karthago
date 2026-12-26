@@ -85,7 +85,7 @@ KARTHAGO_PASSWORD='your password' KARTHAGO_HOME=home KARTHAGO_DATA=data node ser
 ## Login
 
 - One password per installation. It comes from `KARTHAGO_PASSWORD`, from the file named in `KARTHAGO_PASSWORD_FILE`, or, as a Home Assistant app, from the app's options. It needs at least 8 characters; without one, everything stays locked.
-- Without a session, only the login page, its style sheet, the logo and `/auth/health` are served. Everything else, including the own home, needs a session.
+- Without a session, only the login page, its style sheet, the logo, `/auth/health` and what a browser needs to install the app (manifest, service worker, offline page) are served. Everything else, including the own home, needs a session.
 - A session lasts 30 days from the last use. *Profil → Abmelden* ends it. Changing the password ends all of them.
 - After five wrong passwords, the next attempt waits 30 seconds, and each further mistake doubles the wait, up to 15 minutes. Behind a proxy all clients share one address, so the wait applies to all of them.
 - The password is never stored. The server keeps a key derived with scrypt and, for each session, the hash of its token in `/data`.
@@ -104,7 +104,7 @@ For the image, use `--build-arg KARTHAGO_BASE=/karthago/`. The reverse proxy mus
 
 ## HTTPS and access from outside
 
-Browsers install Karthago as an app only over HTTPS. The server speaks plain HTTP, so the password is sent unencrypted in the home network unless a reverse proxy or a VPN adds encryption. Tailscale encrypts every connection between your devices.
+The server speaks plain HTTP, so the password is sent unencrypted in the home network unless a reverse proxy or a VPN adds encryption. Tailscale encrypts every connection between your devices.
 
 With [Tailscale](https://tailscale.com), *Serve* does both and stays within your own network of devices:
 
@@ -113,6 +113,21 @@ tailscale serve --bg --https=8444 http://127.0.0.1:8080
 ```
 
 Do not use *Funnel*: it makes the same address public to the whole internet.
+
+## Install as an app
+
+Browsers can install Karthago, so that it gets its own icon and opens in its own window without the address bar. This needs HTTPS (see above); over plain HTTP, most browsers only create a bookmark.
+
+| Browser | How to install |
+|---|---|
+| Chrome, Edge on a PC | Install icon in the address bar |
+| Chrome on Android | Menu, *Add to home screen*, *Install* |
+| Safari on iPhone and iPad | Share, *Add to Home Screen* |
+| Safari on macOS | File, *Add to Dock* |
+
+The installed app may ask for the password once more, because some systems keep its cookies apart from those of the browser.
+
+The app needs a connection to the server. Without one, it shows a page that says so. The service worker (`server/worker.mjs`) keeps only that page on the device, never the own home or data of the modules.
 
 ## Releases
 

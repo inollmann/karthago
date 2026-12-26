@@ -21,3 +21,9 @@ createRoot(document.getElementById("root")!).render(
     <App />
   </StrictMode>,
 );
+
+// Shows a page of its own when the server cannot be reached. Browsers allow it
+// over HTTPS and on localhost only; everything else works without it.
+if (import.meta.env.PROD && "serviceWorker" in navigator) {
+  navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch(() => {});
+}
