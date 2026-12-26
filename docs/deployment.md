@@ -115,10 +115,10 @@ tailscale serve --bg --https=8444 http://127.0.0.1:8080
 Run it on the machine that runs Karthago. On Home Assistant OS, Tailscale is an app of its own, so the command has to run inside its container. This works in the terminal of the app *Advanced SSH & Web Terminal* with *Protection mode* off:
 
 ```bash
-docker exec addon_a0d7b954_tailscale /opt/tailscale serve --bg --https=8444 http://127.0.0.1:8070
+docker exec app_a0d7b954_tailscale /opt/tailscale serve --bg --https=8444 http://127.0.0.1:8070
 ```
 
-The address is then `https://<name of the device>.<tailnet>.ts.net:8444`. HTTPS certificates have to be enabled once in the admin console of Tailscale, under *DNS*. The option `share_homeassistant` of the Tailscale app is not needed for this; it shares Home Assistant itself.
+Older versions of Home Assistant name the container `addon_a0d7b954_tailscale`. The address is then `https://<name of the device>.<tailnet>.ts.net:8444`. HTTPS certificates have to be enabled once in the admin console of Tailscale, under *DNS*. The option `share_homeassistant` of the Tailscale app is not needed for this; it shares Home Assistant itself.
 
 Do not use *Funnel*: it makes the same address public to the whole internet.
 
