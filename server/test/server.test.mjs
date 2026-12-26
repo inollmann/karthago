@@ -14,6 +14,7 @@ function fixture(base = "/") {
   writeFileSync(join(dist, "index.html"), `<!doctype html><script type="module" src="${base}assets/index-abc.js"></script>`);
   writeFileSync(join(dist, "assets/index-abc.js"), "console.log(1);".repeat(200));
   writeFileSync(join(dist, "brand/karthago-logo-stacked.svg"), "<svg/>");
+  writeFileSync(join(dist, "manifest.webmanifest"), '{"name":"Karthago"}');
   writeFileSync(join(root, "secret.txt"), "outside");
   mkdirSync(join(root, "home"));
   writeFileSync(join(root, "home/home.json"), '{"name":"Test"}');
@@ -65,6 +66,18 @@ describe("without a session", () => {
     assert.equal((await app.request("/auth/login.css")).status, 200);
     assert.equal((await app.request("/brand/karthago-logo-stacked.svg")).status, 200);
     assert.equal((await app.request("/auth/health")).status, 204);
+  });
+
+  test("what a browser needs to install the app is open", async () => {
+    const manifest = await app.request("/manifest.webmanifest");
+    assert.equal(manifest.status, 200);
+    assert.equal(manifest.headers.get("content-type"), "application/manifest+json");
+    const worker = await app.request("/sw.js");
+    assert.equal(worker.status, 200);
+    assert.match(worker.headers.get("content-type"), /^text\/javascript/);
+    const offline = await app.request("/auth/offline");
+    assert.equal(offline.status, 200);
+    assert.match(await offline.text(), /nicht erreichbar/);
   });
 
   test("every answer carries the security headers", async () => {
@@ -207,6 +220,8 @@ test("below a base path", async () => {
   const page = await (await app.request("/wohnung")).text();
   assert.match(page, /action="\/karthago\/auth\/login"/);
   assert.match(page, /href="\/karthago\/auth\/login.css"/);
+  assert.match(page, /href="\/karthago\/manifest.webmanifest"/);
+  assert.match(await (await app.request("/karthago/auth/offline")).text(), /href="\/karthago\/auth\/login.css"/);
   const res = await app.login(PASSWORD, "/wohnung");
   assert.equal(res.headers.get("location"), "/karthago/wohnung");
   assert.match(res.headers.get("set-cookie"), /Path=\/karthago\//);
