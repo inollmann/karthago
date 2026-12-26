@@ -49,9 +49,9 @@ afterEach(async () => {
 const days = () => JSON.parse(saved!).days;
 
 test("after a failed load nothing can be changed or saved", async () => {
-  for (const failure of ["offline", 401, 500] as const) {
+  for (const failure of ["offline", "foreign page", 401, 500] as const) {
     write('{"days":{"2026-01-01":7}}');
-    fail = () => (failure === "offline" ? failure : new Response(null, { status: failure }));
+    fail = () => (failure === "offline" ? failure : failure === "foreign page" ? new Response("<!doctype html>") : new Response(null, { status: failure }));
     const doc = open();
     await doc.load();
     assert.equal(doc.snapshot().state, "ungeladen");
