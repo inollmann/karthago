@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.5
+
+- Keep saved data safe and bring the mood rating next to the day (#2)
+
 ## 0.3.4
 
 - Correct the container name of the Tailscale app
