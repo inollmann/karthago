@@ -1,61 +1,29 @@
 /*
  * One JSON document per module, kept by the server (server/store.mjs).
- * Changes are saved shortly after the last edit.
+ * Changes are saved shortly after the last edit; see document.ts for how
+ * they are kept safe.
  */
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useSyncExternalStore } from "react";
+import { StoredDocument, type SaveState } from "@/data/document";
 
-export type SaveState = "laden" | "bereit" | "speichert" | "gespeichert" | "fehler";
+// They outlive their page, so changes are still saved after leaving a module
+const documents = new Map<string, StoredDocument<unknown>>();
 
-const url = (name: string) => `${import.meta.env.BASE_URL}api/store/${name}`;
+export type Store<T> = { value: T; state: SaveState; signedOut: boolean; update: (change: (old: T) => T) => void; retry: () => void };
 
-export function useStore<T>(name: string, empty: T) {
-  const [value, setValue] = useState<T>(empty);
-  const [state, setState] = useState<SaveState>("laden");
-  const timer = useRef<number | undefined>(undefined);
-  const latest = useRef(value);
-
-  useEffect(() => {
-    let live = true;
-    fetch(url(name), { cache: "no-store" })
-      .then(async (res) => {
-        if (!live) return;
-        if (res.status === 404) return setState("bereit");
-        if (!res.ok) throw new Error(String(res.status));
-        const data = (await res.json()) as T;
-        latest.current = data;
-        setValue(data);
-        setState("bereit");
-      })
-      .catch(() => live && setState("fehler"));
-    return () => {
-      live = false;
-    };
-  }, [name]);
-
-  const save = useCallback(() => {
-    setState("speichert");
-    fetch(url(name), { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(latest.current) })
-      .then((res) => setState(res.ok ? "gespeichert" : "fehler"))
-      .catch(() => setState("fehler"));
-  }, [name]);
-
-  const update = useCallback(
-    (change: (old: T) => T) => {
-      latest.current = change(latest.current);
-      setValue(latest.current);
-      window.clearTimeout(timer.current);
-      timer.current = window.setTimeout(save, 400);
-    },
-    [save],
-  );
-
-  return { value, update, state };
+export function useStore<T>(name: string, empty: T): Store<T> {
+  if (!documents.has(name)) documents.set(name, new StoredDocument<unknown>(`${import.meta.env.BASE_URL}api/store/${name}`, empty));
+  const doc = documents.get(name) as unknown as StoredDocument<T>;
+  const snapshot = useSyncExternalStore(doc.subscribe, doc.snapshot);
+  useEffect(() => void doc.resume(), [doc]);
+  return { ...snapshot, update: doc.update, retry: doc.resume };
 }
 
-export const SAVE_LABEL: Record<SaveState, string> = {
-  laden: "Lädt …",
-  bereit: "Bereit",
-  speichert: "Speichert …",
-  gespeichert: "Gespeichert",
-  fehler: "Nicht gespeichert",
-};
+const all = (run: (doc: StoredDocument<unknown>) => void) => documents.forEach(run);
+window.addEventListener("online", () => all((d) => d.resume()));
+// Phones may end the app at any time once it is in the background
+document.addEventListener("visibilitychange", () => all((d) => (document.visibilityState === "visible" ? d.resume() : d.unsaved && d.save())));
+window.addEventListener("pagehide", () => all((d) => d.unsaved && d.save()));
+window.addEventListener("beforeunload", (e) => {
+  if ([...documents.values()].some((d) => d.unsaved)) e.preventDefault();
+});

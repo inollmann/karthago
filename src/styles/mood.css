@@ -1,52 +1,120 @@
 /* Module "Mood-Tracker" */
-.mood .tag--error {
-  color: #ff6b6b;
+/* The year with the picker beside it */
+.mood .mood-tracker {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: var(--sp-5);
 }
-.mood-date {
-  font: inherit;
-  color: var(--text);
-  background: var(--surface-2);
-  border: 0;
-  border-radius: var(--r-sm);
-  padding: var(--sp-1) var(--sp-2);
-  color-scheme: dark light;
+.mood-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+.mood-picker {
+  flex: 0 0 188px;
+  position: sticky;
+  top: var(--sp-4);
+  display: grid;
+  gap: var(--sp-3);
 }
 .mood-day {
-  margin: var(--sp-2) 0 var(--sp-4);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.mood-day label {
+  position: relative;
+  text-align: center;
+  cursor: pointer;
+}
+.mood-day small,
+.mood-day strong {
+  display: block;
+  white-space: nowrap;
+}
+.mood-day small {
+  font-size: var(--fs-xs);
   color: var(--text-dim);
 }
+/* The date itself opens the calendar of the browser */
+.mood-day input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.mood-day label:focus-within {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: var(--r-sm);
+}
+.mood-day .icon-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+/* 10 at the top, 0 at the bottom */
 .mood-scale {
-  display: grid;
-  grid-template-columns: repeat(11, 1fr);
-  gap: 6px;
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 4px;
 }
 .mood-scale button {
-  aspect-ratio: 1;
-  min-height: 36px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  padding: 0;
   border: 0;
   border-radius: var(--r-sm);
   font: inherit;
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
   color: #fff;
-  background: color-mix(in srgb, var(--c) 45%, var(--surface-2));
+  background: color-mix(in srgb, var(--c) 62%, #000);
   cursor: pointer;
-  transition: transform var(--t-fast) var(--ease-out), background var(--t-fast);
+  transition: background var(--t-fast);
 }
-.mood-scale button:hover,
+.mood-scale small {
+  font-weight: 400;
+  font-size: 11px;
+}
+.mood-scale button:hover:not(:disabled),
 .mood-scale button.on {
   background: var(--c);
 }
 .mood-scale button.on {
   outline: 2px solid var(--text);
-  outline-offset: 2px;
-  transform: scale(1.06);
+  outline-offset: 1px;
 }
-.mood-scale-ends {
-  display: flex;
-  justify-content: space-between;
-  margin: var(--sp-2) 0 var(--sp-3);
+.mood-scale .mood-clear,
+.mood-scale .mood-clear:hover:not(:disabled) {
+  order: -1; /* below the 0 */
+  color: var(--text-dim);
+  background: var(--surface-2);
+}
+.mood-scale .mood-clear:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.mood-hint {
+  display: none;
+  margin: 0;
   font-size: var(--fs-xs);
-  color: var(--text-faint);
+  color: var(--text-dim);
+}
+.mood-hint kbd {
+  padding: 1px 5px;
+  border-radius: 4px;
+  font: inherit;
+  background: var(--surface-3);
+}
+@media (hover: hover) and (pointer: fine) {
+  .mood-hint { display: block; }
 }
 .mood-stats {
   display: grid;
@@ -72,14 +140,10 @@
 .mood-year-grid {
   display: grid;
   gap: 3px;
-  overflow-x: auto;
-  /* Room for the outline of the selected day, which scrolling would cut */
-  padding: 3px 3px var(--sp-2);
-  margin: -3px -3px 0;
 }
 .mood-row {
   display: grid;
-  grid-template-columns: 34px repeat(31, minmax(12px, 1fr)) 34px;
+  grid-template-columns: 34px repeat(31, minmax(0, 1fr)) 34px;
   gap: 3px;
   align-items: center;
 }
@@ -95,12 +159,24 @@
 }
 .mood-cell {
   aspect-ratio: 1;
-  min-height: 12px;
+  min-width: 0;
   padding: 0;
   border: 0;
-  border-radius: 3px;
-  background: var(--surface-2);
+  border-radius: 4px;
+  font: inherit;
+  font-size: 11px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-dim);
+  background: var(--surface-3);
   cursor: pointer;
+}
+.mood-cell.rated {
+  color: #fff;
+}
+.mood-cell.today {
+  font-weight: 700;
+  text-decoration: underline;
 }
 .mood-cell.none {
   background: transparent;
@@ -112,19 +188,7 @@
 .mood-cell.sel {
   outline: 2px solid var(--text);
   outline-offset: 1px;
-}
-.mood-legend {
-  display: flex;
-  align-items: center;
-  gap: 3px;
-  margin-top: var(--sp-3);
-  font-size: var(--fs-xs);
-  color: var(--text-faint);
-}
-.mood-legend i {
-  width: 14px;
-  height: 10px;
-  border-radius: 2px;
+  position: relative;
 }
 .mood-keys {
   display: inline-flex;
@@ -167,4 +231,61 @@
 }
 .mood-actions label {
   cursor: pointer;
+}
+
+/*
+ * Phones and small tablets: the year turns, months side by side and days one
+ * below the other, so that it fits without scrolling sideways. The picker
+ * stays at the lower edge of the screen while the year is scrolled.
+ */
+@media (max-width: 960px) {
+  .mood .mood-tracker {
+    flex-direction: column;
+    align-items: stretch;
+    padding-bottom: 0;
+  }
+  .mood-main { flex: none; }
+  .mood-year-grid {
+    grid-auto-flow: column;
+    grid-template-rows: auto repeat(31, 24px) auto;
+    grid-auto-columns: minmax(0, 1fr);
+  }
+  .mood-row { display: contents; }
+  .mood-month,
+  .mood-avg {
+    font-size: 10px;
+    text-align: center;
+  }
+  .mood-month {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    padding: var(--sp-1) 0;
+    background: var(--surface);
+  }
+  .mood-cell { aspect-ratio: auto; }
+  .mood-picker {
+    flex: none;
+    top: auto;
+    bottom: 0;
+    z-index: 5;
+    margin: 0 calc(-1 * var(--sp-5));
+    padding: var(--sp-3) var(--sp-4) max(var(--sp-3), env(safe-area-inset-bottom));
+    border-radius: var(--r-lg) var(--r-lg) 0 0;
+    background: var(--surface-2);
+    box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.35);
+  }
+  .mood-scale {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 6px;
+  }
+  .mood-scale button { height: 40px; }
+  .mood-scale small { display: none; }
+  .mood-scale .mood-clear,
+  .mood-scale .mood-clear:hover:not(:disabled) { order: 0; background: var(--surface-3); }
+}
+@media (max-width: 720px) {
+  .mood .mood-tracker { padding-left: var(--sp-3); padding-right: var(--sp-3); }
+  .mood-picker { margin: 0 calc(-1 * var(--sp-3)); padding-left: var(--sp-3); padding-right: var(--sp-3); }
 }

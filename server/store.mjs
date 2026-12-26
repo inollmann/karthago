@@ -2,10 +2,14 @@
  * Storage for the modules until the PostgreSQL backend exists: one JSON
  * document per collection in <data>/store/<name>.json.
  *
- *   GET /api/store/<name>   the document, or 404 before the first save
+ *   GET /api/store/<name>   the document with its version (ETag), or 404
+ *                           before the first save
  *   PUT /api/store/<name>   replaces it; needs Content-Type: application/json,
- *                           which a form of another site cannot send
+ *                           which a form of another site cannot send. With
+ *                           If-Match: <version> only that version, with
+ *                           If-None-Match: * only if there is none, else 412
  */
+import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -28,6 +32,17 @@ function body(req) {
   });
 }
 
+/** The text of the document, or null if there is none. Any other problem must not look like "none". */
+function load(file) {
+  try {
+    return readFileSync(file, "utf8");
+  } catch (e) {
+    if (e.code === "ENOENT") return null;
+    throw e;
+  }
+}
+const version = (text) => `"${createHash("sha256").update(text).digest("base64url").slice(0, 22)}"`;
+
 /** Answers a request to /api/store/…; returns false for other paths. */
 export async function handleStore(req, res, path, dataDir) {
   const match = /^\/api\/store\/([^/]+)$/.exec(path);
@@ -40,12 +55,10 @@ export async function handleStore(req, res, path, dataDir) {
   const dir = join(dataDir, "store");
   const file = join(dir, `${match[1]}.json`);
   if (req.method === "GET") {
-    try {
-      reply(200, readFileSync(file, "utf8"));
-    } catch {
-      reply(404);
-    }
-    return true;
+    const text = load(file);
+    if (text === null) return reply(404), true;
+    res.setHeader("ETag", version(text));
+    return reply(200, text), true;
   }
   if (req.method !== "PUT") {
     res.writeHead(405, { Allow: "GET, PUT" });
@@ -58,9 +71,17 @@ export async function handleStore(req, res, path, dataDir) {
   } catch {
     return reply(400), true;
   }
+  // From here on nothing waits, so no other request can come in between.
+  // A proxy that compresses marks the version as weak (W/).
+  const expected = req.headers["if-match"]?.replace(/^W\//, "");
+  if (expected || req.headers["if-none-match"] === "*") {
+    const saved = load(file);
+    if (expected ? saved === null || version(saved) !== expected : saved !== null) return reply(412), true;
+  }
   mkdirSync(dir, { recursive: true });
   writeFileSync(`${file}.tmp`, text, { mode: 0o600 });
   renameSync(`${file}.tmp`, file);
+  res.setHeader("ETag", version(text));
   reply(204);
   return true;
 }

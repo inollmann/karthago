@@ -1,5 +1,4 @@
 /* Module "Finanzen" */
-.fin .tag--error { color: #ff6b6b; }
 .fin :is(input, select) { font: inherit; font-size: var(--fs-sm); color: var(--text); background: var(--surface-2); border: 1px solid transparent; border-radius: var(--r-sm); padding: 7px 9px; min-width: 0; color-scheme: dark light; }
 /* Inside the field, so that scrolling tables do not cut the outline */
 .fin :is(input, select):focus-visible { outline: 2px solid #19f7c7; outline-offset: -2px; }

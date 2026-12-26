@@ -241,11 +241,29 @@ test("the store keeps documents per collection, only for a session", async () =>
   assert.equal((await app.request("/api/store/mood", { headers: { cookie } })).status, 404);
   assert.equal((await put("mood", '{"days":{"2026-12-20":7}}')).status, 204);
   assert.deepEqual(await (await app.request("/api/store/mood", { headers: { cookie } })).json(), { days: { "2026-12-20": 7 } });
+  // A save that is based on an old version is refused
+  const etag = (await app.request("/api/store/mood", { headers: { cookie } })).headers.get("etag");
+  const putIf = (body, headers) => app.request("/api/store/mood", { method: "PUT", headers: { cookie, ...json, ...headers }, body });
+  assert.equal((await putIf("{}", { "If-None-Match": "*" })).status, 412);
+  const newer = await putIf('{"days":{}}', { "If-Match": etag });
+  assert.equal(newer.status, 204);
+  assert.notEqual(newer.headers.get("etag"), etag);
+  assert.equal((await putIf("{}", { "If-Match": etag })).status, 412);
+  assert.equal((await putIf("{}", { "If-Match": newer.headers.get("etag") })).status, 204);
   assert.equal((await put("mood", "kein json")).status, 400);
   assert.equal((await put("mood", "a=1", "application/x-www-form-urlencoded")).status, 415, "forms cannot write");
   assert.equal((await put("..%2fsecret", "{}")).status, 404);
   assert.equal((await put("Mood", "{}")).status, 404);
   assert.equal((await app.request("/api/nothing", { headers: { cookie } })).status, 404);
+  await app.close();
+});
+
+test("an unreadable document is an error, not a missing one", async () => {
+  const config = { ...fixture(), auth: false, password: "" };
+  mkdirSync(join(config.data, "store/mood.json"), { recursive: true });
+  const app = await start(config);
+  assert.equal((await app.request("/api/store/mood")).status, 500);
+  assert.equal((await app.request("/api/store/calendar")).status, 404);
   await app.close();
 });
 
