@@ -96,7 +96,7 @@ examples/home/ Invented example home
 home/         Your own home (git-ignored, create it yourself)
 server/       Server of the container image: files and login
 homeassistant/ Home Assistant app around the same image
-scripts/      Tooling (logo generator, 3D model optimiser, privacy check, app packing)
+scripts/      Tooling (logo generator, 3D model optimiser, privacy check, app packing, releases)
 docs/         Technical documentation
 PRODUCT.md    Product definition, principles and constraints
 ```
