@@ -61,11 +61,13 @@ input[type="password"] {
   border-radius: 12px;
 }
 input[type="password"]:focus-visible,
-button:focus-visible {
+button:focus-visible,
+.button:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
-button {
+button,
+.button {
   padding: 12px 14px;
   font: inherit;
   font-weight: 600;
@@ -74,6 +76,7 @@ button {
   border: 0;
   border-radius: 12px;
   cursor: pointer;
+  text-decoration: none;
 }
 .hidden {
   display: none;

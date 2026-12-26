@@ -1,7 +1,7 @@
 /*
  * The Karthago server: the built app, the own home, and the login in front
- * of both. Only the login page, its style sheet, the logo and the health
- * check are open without a session.
+ * of both. Only the login page, its style sheet, the logo, the health check
+ * and what a browser needs to install the app are open without a session.
  */
 import { readFileSync } from "node:fs";
 import { createServer } from "node:http";
@@ -9,7 +9,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Auth, MIN_PASSWORD } from "./auth.mjs";
 import { find, send } from "./files.mjs";
-import { loginPage, setupPage } from "./pages.mjs";
+import { loginPage, offlinePage, setupPage } from "./pages.mjs";
 import { handleStore } from "./store.mjs";
 import { createBridge } from "./ha.mjs";
 
@@ -126,7 +126,10 @@ export async function createApp(config, authOptions = {}) {
       return res.end();
     }
     if (read && path === "/auth/login.css") return send(req, res, await find(SERVER_DIR, "/login.css"), "no-cache");
-    if (read && path.startsWith("/brand/")) {
+    // For the installed app; none of it is private
+    if (read && path === "/auth/offline") return html(res, 200, offlinePage(base));
+    if (read && path === "/sw.js") return send(req, res, await find(SERVER_DIR, "/worker.mjs"), "no-cache");
+    if (read && (path === "/manifest.webmanifest" || path.startsWith("/brand/"))) {
       const found = await find(config.dist, path);
       if (found) return send(req, res, found, "no-cache");
     }

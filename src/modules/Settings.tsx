@@ -102,7 +102,7 @@ export function Settings() {
           </div>
           <div className="row-item">
             <span className="chip">Version</span>
-            <span className="title">Karthago 0.1.0</span>
+            <span className="title">Karthago {__VERSION__}</span>
             <span className="amount">App-Shell</span>
           </div>
           <div className="row-item assign-row">

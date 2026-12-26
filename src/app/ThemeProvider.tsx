@@ -34,7 +34,8 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     root.style.colorScheme = theme;
     window.localStorage.setItem(STORAGE_KEY, theme);
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", theme === "dark" ? "#0b0e13" : "#eef1f6");
+    // --ground, so that the title bar of the installed app continues the top bar
+    if (meta) meta.setAttribute("content", theme === "dark" ? "#030303" : "#ffffff");
   }, [theme]);
 
   const value = useMemo<ThemeContextValue>(

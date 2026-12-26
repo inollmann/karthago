@@ -13,6 +13,8 @@
     "rail topbar"
     "rail main";
   height: 100dvh;
+  /* Installed on a phone, nothing covers the notch but the app itself */
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
   overflow: hidden;
 }
 
