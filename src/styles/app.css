@@ -385,6 +385,16 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Laden und Speichern (components/StoreStatus.tsx) */
+.tag--error { color: var(--danger); }
+.store-note {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-bottom: var(--sp-4);
+}
+.store-note p { flex: 1 1 260px; margin: 0; }
+
 /* Readout: grosser Wert */
 .readout .value {
   font-size: var(--fs-5xl);

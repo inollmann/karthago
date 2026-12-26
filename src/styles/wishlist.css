@@ -1,5 +1,4 @@
 /* Module "Wunschlisten" */
-.wishes .tag--error { color: #ff6b6b; }
 .wishes :is(input, select, textarea) {
   font: inherit; font-size: var(--fs-sm); color: var(--text); background: var(--surface-2); border: 1px solid transparent; border-radius: var(--r-sm); padding: 7px 9px; min-width: 0; color-scheme: dark light;
 }

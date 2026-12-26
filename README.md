@@ -19,7 +19,7 @@ The GUI is in German for now; English will follow. Code and documentation are in
   | Finanzen | Works: fixed costs, income, assets with interest, possessions, purchases with filters, budgets, ring chart, Sankey, net worth over time with projection. Receipts are not attached yet |
   | Kalender | Works: month view, one-off, multi-day and recurring events, categories with colours, people, birthdays with reminders |
   | Wunschlisten | Works: several lists, wishes with priority and notes, model options with price, link and note, totals, search on idealo.de |
-  | Mood-Tracker | Works: daily rating, year view, monthly averages, comparison of years |
+  | Mood-Tracker | Works: daily rating by mouse, touch or keyboard, year view, monthly averages, comparison of years |
   | Wohnung (smart home in a 3D model of the flat) | First version, controls Home Assistant, demo without it. See [docs/flat.md](docs/flat.md) |
   | Custom-Module | Placeholder |
 

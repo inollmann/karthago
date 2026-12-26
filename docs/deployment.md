@@ -160,4 +160,4 @@ To go back, restore the app from a backup of Home Assistant.
 
 ## Data of the modules
 
-Until the PostgreSQL backend exists, each module keeps one JSON document in `/data/store/<module>.json` (`server/store.mjs`). The dev server keeps them in `.data/`, which git ignores. As a Home Assistant app, `/data` is part of the app's backups.
+Until the PostgreSQL backend exists, each module keeps one JSON document in `/data/store/<module>.json` (`server/store.mjs`). A save names the version it is based on, so two devices do not overwrite each other, and nothing can be edited before the document was loaded (`src/data/document.ts`). The dev server keeps them in `.data/`, which git ignores. As a Home Assistant app, `/data` is part of the app's backups.
