@@ -234,6 +234,15 @@ test("the store keeps documents per collection, only for a session", async () =>
   await app.close();
 });
 
+test("an unreadable document is an error, not a missing one", async () => {
+  const config = { ...fixture(), auth: false, password: "" };
+  mkdirSync(join(config.data, "store/mood.json"), { recursive: true });
+  const app = await start(config);
+  assert.equal((await app.request("/api/store/mood")).status, 500);
+  assert.equal((await app.request("/api/store/calendar")).status, 404);
+  await app.close();
+});
+
 test("KARTHAGO_AUTH=off serves without a login", async () => {
   const app = await start({ ...fixture(), auth: false, password: "" });
   assert.equal((await app.request("/home/home.json")).status, 200);

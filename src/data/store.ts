@@ -1,61 +1,46 @@
 /*
  * One JSON document per module, kept by the server (server/store.mjs).
- * Changes are saved shortly after the last edit.
+ * Changes are saved shortly after the last edit; see document.ts for the rules.
  */
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useSyncExternalStore } from "react";
+import { StoredDocument, type SaveState } from "@/data/document";
 
-export type SaveState = "laden" | "bereit" | "speichert" | "gespeichert" | "fehler";
+/** Documents in use, and those left with edits that are not saved yet */
+const documents = new Map<string, StoredDocument<unknown>>();
 
-const url = (name: string) => `${import.meta.env.BASE_URL}api/store/${name}`;
+const retryAll = () => documents.forEach((d) => d.retry());
+window.addEventListener("online", retryAll);
+document.addEventListener("visibilitychange", () => document.visibilityState === "visible" && retryAll());
+
+function documentFor<T>(name: string, empty: T) {
+  const known = documents.get(name) as StoredDocument<T> | undefined;
+  return known?.unsaved ? known : new StoredDocument(`${import.meta.env.BASE_URL}api/store/${name}`, empty);
+}
 
 export function useStore<T>(name: string, empty: T) {
-  const [value, setValue] = useState<T>(empty);
-  const [state, setState] = useState<SaveState>("laden");
-  const timer = useRef<number | undefined>(undefined);
-  const latest = useRef(value);
+  // `empty` only counts for the first render of a document
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const doc = useMemo(() => documentFor(name, empty), [name]);
+  const { value, state, expired } = useSyncExternalStore(doc.subscribe, doc.snapshot);
 
   useEffect(() => {
-    let live = true;
-    fetch(url(name), { cache: "no-store" })
-      .then(async (res) => {
-        if (!live) return;
-        if (res.status === 404) return setState("bereit");
-        if (!res.ok) throw new Error(String(res.status));
-        const data = (await res.json()) as T;
-        latest.current = data;
-        setValue(data);
-        setState("bereit");
-      })
-      .catch(() => live && setState("fehler"));
+    documents.set(name, doc as StoredDocument<unknown>);
+    void doc.load();
     return () => {
-      live = false;
+      // Do not wait for the timer: the module may be opened again right away
+      void doc.save();
+      if (!doc.unsaved) documents.delete(name);
     };
-  }, [name]);
+  }, [name, doc]);
 
-  const save = useCallback(() => {
-    setState("speichert");
-    fetch(url(name), { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(latest.current) })
-      .then((res) => setState(res.ok ? "gespeichert" : "fehler"))
-      .catch(() => setState("fehler"));
-  }, [name]);
-
-  const update = useCallback(
-    (change: (old: T) => T) => {
-      latest.current = change(latest.current);
-      setValue(latest.current);
-      window.clearTimeout(timer.current);
-      timer.current = window.setTimeout(save, 400);
-    },
-    [save],
-  );
-
-  return { value, update, state };
+  return { value, state, expired, update: doc.update, retry: doc.retry };
 }
 
 export const SAVE_LABEL: Record<SaveState, string> = {
   laden: "Lädt …",
+  ladefehler: "Nicht geladen",
   bereit: "Bereit",
   speichert: "Speichert …",
   gespeichert: "Gespeichert",
-  fehler: "Nicht gespeichert",
+  speicherfehler: "Nicht gespeichert",
 };

@@ -642,3 +642,11 @@
   -webkit-mask: url("/brand/karthago-icon-small.svg") center / contain no-repeat;
   mask: url("/brand/karthago-icon-small.svg") center / contain no-repeat;
 }
+
+/* Loading and saving of a module (see components/StoreStatus.tsx) --------- */
+.store-gate { display: contents; }
+.store-gate:disabled :is(button, input, select, textarea) { opacity: 0.6; cursor: default; }
+.store-notice { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-4); margin-bottom: var(--sp-4); }
+.store-notice p { margin-top: var(--sp-1); color: var(--text-dim); font-size: var(--fs-sm); }
+.store-notice__actions { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.store-notice__actions a { text-decoration: none; border: 0; }

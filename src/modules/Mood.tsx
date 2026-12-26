@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { SAVE_LABEL, useStore } from "@/data/store";
+import { SaveTag, StoreGate } from "@/components/StoreStatus";
+import { useStore } from "@/data/store";
 
 /** Stored in the collection "mood": one rating from 0 to 10 per day (YYYY-MM-DD). */
 type MoodData = { days: Record<string, number> };
@@ -38,7 +39,9 @@ export function parseMoodFile(text: string): Record<string, number> {
 }
 
 export function Mood() {
-  const { value, update, state } = useStore<MoodData>("mood", { days: {} });
+  const store = useStore<MoodData>("mood", { days: {} });
+  const { value, update } = store;
+  const locked = store.state === "laden" || store.state === "ladefehler";
   const days = value.days;
   const [selected, setSelected] = useState(todayKey);
   const [year, setYear] = useState(() => new Date().getFullYear());
@@ -85,144 +88,145 @@ export function Mood() {
         </div>
         <div className="mood-actions">
           {imported && <span className="sub" role="status">{imported}</span>}
-          <label className="btn btn--quiet" title="JSON-Datei mit Bewertungen pro Tag; vorhandene Tage werden überschrieben">
-            Importieren
-            <input type="file" accept="application/json,.json" hidden onChange={(e) => (importFile(e.target.files?.[0]), (e.target.value = ""))} />
-          </label>
-          <span className={`tag${state === "fehler" ? " tag--error" : ""}`} role="status">
-            {SAVE_LABEL[state]}
-          </span>
+          {!locked && (
+            <label className="btn btn--quiet" title="JSON-Datei mit Bewertungen pro Tag; vorhandene Tage werden überschrieben">
+              Importieren
+              <input type="file" accept="application/json,.json" hidden onChange={(e) => (importFile(e.target.files?.[0]), (e.target.value = ""))} />
+            </label>
+          )}
+          <SaveTag state={store.state} />
         </div>
       </div>
 
-      <div className="grid">
-        <section className="panel span-7">
-          <div className="panel-head">
-            <span className="label">Bewertung</span>
-            <input
-              className="mood-date"
-              type="date"
-              value={selected}
-              max={todayKey()}
-              onChange={(e) => e.target.value && setSelected(e.target.value)}
-              aria-label="Tag"
-            />
-          </div>
-          <p className="mood-day">{longDate(selected)}</p>
-          <div className="mood-scale" role="radiogroup" aria-label="Stimmung von 0 bis 10">
-            {Array.from({ length: 11 }, (_, v) => (
-              <button
-                key={v}
-                type="button"
-                role="radio"
-                aria-checked={current === v}
-                className={current === v ? "on" : ""}
-                style={{ "--c": moodColor(v) } as React.CSSProperties}
-                onClick={() => rate(v)}
-                disabled={state === "laden"}
-              >
-                {v}
-              </button>
-            ))}
-          </div>
-          <div className="mood-scale-ends" aria-hidden="true">
-            <span>sehr schlecht</span>
-            <span>sehr gut</span>
-          </div>
-          {current !== undefined && (
-            <button className="btn btn--quiet" type="button" onClick={() => rate(null)}>
-              Bewertung entfernen
-            </button>
-          )}
-        </section>
-
-        <section className="panel span-5">
-          <div className="panel-head">
-            <span className="label">Durchschnitt</span>
-          </div>
-          <dl className="mood-stats">
-            <div>
-              <dt>{MONTHS[now.getMonth()]} {now.getFullYear()}</dt>
-              <dd>{fmt(thisMonth)}</dd>
+      <StoreGate store={store}>
+        <div className="grid">
+          <section className="panel span-7">
+            <div className="panel-head">
+              <span className="label">Bewertung</span>
+              <input
+                className="mood-date"
+                type="date"
+                value={selected}
+                max={todayKey()}
+                onChange={(e) => e.target.value && setSelected(e.target.value)}
+                aria-label="Tag"
+              />
             </div>
-            {years.slice(-2).reverse().map((y) => (
-              <div key={y}>
-                <dt>Jahr {y}</dt>
-                <dd>{fmt(avg(ofYear(y)))}</dd>
-              </div>
-            ))}
-            <div>
-              <dt>Einträge {year}</dt>
-              <dd>{ofYear(year).length}</dd>
-            </div>
-          </dl>
-        </section>
-
-        <section className="panel span-12">
-          <div className="panel-head">
-            <span className="label">Jahresverlauf</span>
-            <span className="mood-year">
-              <button className="icon-btn" type="button" aria-label="Vorjahr" onClick={() => setYear(year - 1)}>
-                <ChevronLeft size={16} />
-              </button>
-              <strong>{year}</strong>
-              <button className="icon-btn" type="button" aria-label="Folgejahr" onClick={() => setYear(year + 1)}>
-                <ChevronRight size={16} />
-              </button>
-            </span>
-          </div>
-          <div className="mood-year-grid" role="grid" aria-label={`Stimmung ${year}`}>
-            {MONTHS.map((name, m) => (
-              <div className="mood-row" role="row" key={name}>
-                <span className="mood-month" role="rowheader">{name}</span>
-                {Array.from({ length: 31 }, (_, i) => {
-                  const d = i + 1;
-                  if (d > daysIn(year, m)) return <span key={d} className="mood-cell none" aria-hidden="true" />;
-                  const key = dayKey(year, m, d);
-                  const v = days[key];
-                  return (
-                    <button
-                      key={d}
-                      type="button"
-                      role="gridcell"
-                      className={`mood-cell${key === selected ? " sel" : ""}`}
-                      style={v === undefined ? undefined : { background: moodColor(v) }}
-                      title={`${d}. ${name}: ${v ?? "keine Bewertung"}`}
-                      aria-label={`${d}. ${name}: ${v ?? "keine Bewertung"}`}
-                      onClick={() => setSelected(key)}
-                      disabled={key > todayKey()}
-                    />
-                  );
-                })}
-                <span className="mood-avg" style={months[m] === null ? undefined : { color: moodColor(Math.round(months[m]!)) }}>
-                  {fmt(months[m])}
-                </span>
-              </div>
-            ))}
-          </div>
-          <div className="mood-legend" aria-hidden="true">
-            <span>0</span>
-            {Array.from({ length: 11 }, (_, v) => (
-              <i key={v} style={{ background: moodColor(v) }} />
-            ))}
-            <span>10</span>
-          </div>
-        </section>
-
-        <section className="panel span-12">
-          <div className="panel-head">
-            <span className="label">Monatsdurchschnitte im Vergleich</span>
-            <span className="mood-keys">
-              {compare.map((y, i) => (
-                <span key={y} className={`k${compare.length - 1 - i}`}>
-                  {y}
-                </span>
+            <p className="mood-day">{longDate(selected)}</p>
+            <div className="mood-scale" role="radiogroup" aria-label="Stimmung von 0 bis 10">
+              {Array.from({ length: 11 }, (_, v) => (
+                <button
+                  key={v}
+                  type="button"
+                  role="radio"
+                  aria-checked={current === v}
+                  className={current === v ? "on" : ""}
+                  style={{ "--c": moodColor(v) } as React.CSSProperties}
+                  onClick={() => rate(v)}
+                >
+                  {v}
+                </button>
               ))}
-            </span>
-          </div>
-          <Compare series={compare.map((y) => monthAverages(days, y))} />
-        </section>
-      </div>
+            </div>
+            <div className="mood-scale-ends" aria-hidden="true">
+              <span>sehr schlecht</span>
+              <span>sehr gut</span>
+            </div>
+            {current !== undefined && (
+              <button className="btn btn--quiet" type="button" onClick={() => rate(null)}>
+                Bewertung entfernen
+              </button>
+            )}
+          </section>
+
+          <section className="panel span-5">
+            <div className="panel-head">
+              <span className="label">Durchschnitt</span>
+            </div>
+            <dl className="mood-stats">
+              <div>
+                <dt>{MONTHS[now.getMonth()]} {now.getFullYear()}</dt>
+                <dd>{fmt(thisMonth)}</dd>
+              </div>
+              {years.slice(-2).reverse().map((y) => (
+                <div key={y}>
+                  <dt>Jahr {y}</dt>
+                  <dd>{fmt(avg(ofYear(y)))}</dd>
+                </div>
+              ))}
+              <div>
+                <dt>Einträge {year}</dt>
+                <dd>{ofYear(year).length}</dd>
+              </div>
+            </dl>
+          </section>
+
+          <section className="panel span-12">
+            <div className="panel-head">
+              <span className="label">Jahresverlauf</span>
+              <span className="mood-year">
+                <button className="icon-btn" type="button" aria-label="Vorjahr" onClick={() => setYear(year - 1)}>
+                  <ChevronLeft size={16} />
+                </button>
+                <strong>{year}</strong>
+                <button className="icon-btn" type="button" aria-label="Folgejahr" onClick={() => setYear(year + 1)}>
+                  <ChevronRight size={16} />
+                </button>
+              </span>
+            </div>
+            <div className="mood-year-grid" role="grid" aria-label={`Stimmung ${year}`}>
+              {MONTHS.map((name, m) => (
+                <div className="mood-row" role="row" key={name}>
+                  <span className="mood-month" role="rowheader">{name}</span>
+                  {Array.from({ length: 31 }, (_, i) => {
+                    const d = i + 1;
+                    if (d > daysIn(year, m)) return <span key={d} className="mood-cell none" aria-hidden="true" />;
+                    const key = dayKey(year, m, d);
+                    const v = days[key];
+                    return (
+                      <button
+                        key={d}
+                        type="button"
+                        role="gridcell"
+                        className={`mood-cell${key === selected ? " sel" : ""}`}
+                        style={v === undefined ? undefined : { background: moodColor(v) }}
+                        title={`${d}. ${name}: ${v ?? "keine Bewertung"}`}
+                        aria-label={`${d}. ${name}: ${v ?? "keine Bewertung"}`}
+                        onClick={() => setSelected(key)}
+                        disabled={key > todayKey()}
+                      />
+                    );
+                  })}
+                  <span className="mood-avg" style={months[m] === null ? undefined : { color: moodColor(Math.round(months[m]!)) }}>
+                    {fmt(months[m])}
+                  </span>
+                </div>
+              ))}
+            </div>
+            <div className="mood-legend" aria-hidden="true">
+              <span>0</span>
+              {Array.from({ length: 11 }, (_, v) => (
+                <i key={v} style={{ background: moodColor(v) }} />
+              ))}
+              <span>10</span>
+            </div>
+          </section>
+
+          <section className="panel span-12">
+            <div className="panel-head">
+              <span className="label">Monatsdurchschnitte im Vergleich</span>
+              <span className="mood-keys">
+                {compare.map((y, i) => (
+                  <span key={y} className={`k${compare.length - 1 - i}`}>
+                    {y}
+                  </span>
+                ))}
+              </span>
+            </div>
+            <Compare series={compare.map((y) => monthAverages(days, y))} />
+          </section>
+        </div>
+      </StoreGate>
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Check, ChevronDown, ExternalLink, Plus, Search, Trash2 } from "lucide-react";
-import { SAVE_LABEL, useStore } from "@/data/store";
+import { SaveTag, StoreGate } from "@/components/StoreStatus";
+import { useStore } from "@/data/store";
 import { EMPTY, idealoUrl, newId, parsePrice, priceOf, safeUrl, totalOf, type Option, type Wish, type WishData } from "@/wishlist/model";
 
 const euro = (n: number | null) => (n === null ? "–" : n.toLocaleString("de-DE", { style: "currency", currency: "EUR" }));
@@ -8,7 +9,8 @@ const PRIORITY = { 1: "Hoch", 2: "Mittel", 3: "Niedrig" } as const;
 type Update = (change: (old: WishData) => WishData) => void;
 
 export function Wishlist() {
-  const { value: data, update, state } = useStore<WishData>("wishlist", EMPTY);
+  const store = useStore<WishData>("wishlist", EMPTY);
+  const { value: data, update } = store;
   const [listId, setListId] = useState<string | null>(null);
   const [open, setOpen] = useState<string | null>(null);
   const [showBought, setShowBought] = useState(false);
@@ -35,48 +37,48 @@ export function Wishlist() {
           <h1>Wunschlisten</h1>
           <p className="sub">Wünsche mit mehreren Modelloptionen, Preisen und Notizen.</p>
         </div>
-        <span className={`tag${state === "fehler" ? " tag--error" : ""}`} role="status">
-          {SAVE_LABEL[state]}
-        </span>
+        <SaveTag state={store.state} />
       </div>
 
-      <div className="grid">
-        <Lists data={data} update={update} current={list?.id} select={(id) => (setListId(id), setOpen(null))} />
+      <StoreGate store={store}>
+        <div className="grid">
+          <Lists data={data} update={update} current={list?.id} select={(id) => (setListId(id), setOpen(null))} />
 
-        <section className="panel span-8">
-          <div className="panel-head">
-            <span className="label">{list?.name ?? "Keine Liste"}</span>
-            <span className="wl-tabs" role="tablist">
-              <button type="button" role="tab" aria-selected={!showBought} className={!showBought ? "on" : ""} onClick={() => setShowBought(false)}>
-                Offen
-              </button>
-              <button type="button" role="tab" aria-selected={showBought} className={showBought ? "on" : ""} onClick={() => setShowBought(true)}>
-                Gekauft
-              </button>
-            </span>
-          </div>
-          {list && !showBought && (
-            <form
-              className="wl-add"
-              onSubmit={(e) => {
-                e.preventDefault();
-                add();
-              }}
-            >
-              <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Neuer Wunsch, z. B. Smartphone" aria-label="Neuer Wunsch" disabled={state === "laden"} />
-              <button className="btn btn--primary" type="submit" disabled={!title.trim()}>
-                <Plus size={16} /> Hinzufügen
-              </button>
-            </form>
-          )}
-          {wishes.length === 0 && <p className="wl-empty">{showBought ? "Noch nichts gekauft." : "Keine offenen Wünsche."}</p>}
-          <ul className="wl-items">
-            {wishes.map((w) => (
-              <WishRow key={w.id} wish={w} open={open === w.id} toggle={() => setOpen(open === w.id ? null : w.id)} set={(p) => setWish(w.id, p)} update={update} />
-            ))}
-          </ul>
-        </section>
-      </div>
+          <section className="panel span-8">
+            <div className="panel-head">
+              <span className="label">{list?.name ?? "Keine Liste"}</span>
+              <span className="wl-tabs" role="tablist">
+                <button type="button" role="tab" aria-selected={!showBought} className={!showBought ? "on" : ""} onClick={() => setShowBought(false)}>
+                  Offen
+                </button>
+                <button type="button" role="tab" aria-selected={showBought} className={showBought ? "on" : ""} onClick={() => setShowBought(true)}>
+                  Gekauft
+                </button>
+              </span>
+            </div>
+            {list && !showBought && (
+              <form
+                className="wl-add"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  add();
+                }}
+              >
+                <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Neuer Wunsch, z. B. Smartphone" aria-label="Neuer Wunsch" />
+                <button className="btn btn--primary" type="submit" disabled={!title.trim()}>
+                  <Plus size={16} /> Hinzufügen
+                </button>
+              </form>
+            )}
+            {wishes.length === 0 && <p className="wl-empty">{showBought ? "Noch nichts gekauft." : "Keine offenen Wünsche."}</p>}
+            <ul className="wl-items">
+              {wishes.map((w) => (
+                <WishRow key={w.id} wish={w} open={open === w.id} toggle={() => setOpen(open === w.id ? null : w.id)} set={(p) => setWish(w.id, p)} update={update} />
+              ))}
+            </ul>
+          </section>
+        </div>
+      </StoreGate>
     </div>
   );
 }

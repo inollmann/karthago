@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
-import { SAVE_LABEL, useStore } from "@/data/store";
+import { SaveTag, StoreGate } from "@/components/StoreStatus";
+import { useStore } from "@/data/store";
 import { Ring } from "@/components/Charts";
 import { EditTable } from "@/finance/EditTable";
 import { Sankey, WorthChart } from "@/finance/charts";
@@ -36,7 +37,7 @@ const today = () => new Date().toISOString().slice(0, 10);
 
 export function Finance() {
   const store = useStore<FinanceData>("finance", EMPTY);
-  const { value: data, state } = store;
+  const { value: data } = store;
   const [tab, setTab] = useState<Tab>("Übersicht");
   // Every change also records the net worth of this month
   const update = (change: (d: FinanceData) => FinanceData) => store.update((d) => withSnapshot(change(d), thisMonth()));
@@ -51,132 +52,132 @@ export function Finance() {
           <h1>Finanzen</h1>
           <p className="sub">Fixkosten, Einnahmen, Vermögen, Käufe und Budgets.</p>
         </div>
-        <span className={`tag${state === "fehler" ? " tag--error" : ""}`} role="status">
-          {SAVE_LABEL[state]}
-        </span>
+        <SaveTag state={store.state} />
       </div>
-      <div className="fin-tabs" role="tablist">
-        {TABS.map((t) => (
-          <button key={t} type="button" role="tab" aria-selected={tab === t} className={tab === t ? "on" : ""} onClick={() => setTab(t)}>
-            {t}
-          </button>
-        ))}
-      </div>
+      <StoreGate store={store}>
+        <div className="fin-tabs" role="tablist">
+          {TABS.map((t) => (
+            <button key={t} type="button" role="tab" aria-selected={tab === t} className={tab === t ? "on" : ""} onClick={() => setTab(t)}>
+              {t}
+            </button>
+          ))}
+        </div>
 
-      {tab === "Übersicht" && <Overview data={data} color={color} />}
+        {tab === "Übersicht" && <Overview data={data} color={color} />}
 
-      {tab === "Fixkosten" && (
-        <section className="panel">
-          <div className="panel-head">
-            <span className="label">Wiederkehrende Ausgaben</span>
-            <span className="tag">{eur(fixedPerMonth(data))} pro Monat</span>
-          </div>
-          <EditTable
-            rows={data.recurring}
-            onChange={set("recurring")}
-            onAdd={() => update((d) => ({ ...d, recurring: [...d.recurring, { id: newId(), name: "", amount: 0, interval: "monthly", category: categories[0] }] }))}
-            addLabel="Ausgabe"
-            empty="Noch keine Fixkosten, z. B. Miete oder Versicherungen."
-            columns={[
-              { key: "name", label: "Name", type: "text", width: "2fr" },
-              { key: "amount", label: "Betrag €", type: "money" },
-              { key: "interval", label: "Intervall", type: "select", options: INTERVALS },
-              { key: "category", label: "Kategorie", type: "select", options: categories },
-            ]}
-            extra={(r) => eur(monthly(r.amount, r.interval))}
-          />
-          <div className="fin-savings">
+        {tab === "Fixkosten" && (
+          <section className="panel">
             <div className="panel-head">
-              <span className="label">Sparpläne</span>
-              <span className="tag">{eur(savingsPerMonth(data))} pro Monat</span>
+              <span className="label">Wiederkehrende Ausgaben</span>
+              <span className="tag">{eur(fixedPerMonth(data))} pro Monat</span>
             </div>
-            <p className="fin-note">Gehen vom monatlichen Budget ab, zählen aber nicht als Ausgabe, sondern fließen in eine Anlage.</p>
             <EditTable
-              rows={data.savings ?? []}
-              onChange={set("savings")}
-              onAdd={() => update((d) => ({ ...d, savings: [...(d.savings ?? []), { id: newId(), name: "", amount: 0, interval: "monthly", asset: "" }] }))}
-              addLabel="Sparplan"
-              empty="Noch keine Sparpläne, z. B. ein ETF-Sparplan."
+              rows={data.recurring}
+              onChange={set("recurring")}
+              onAdd={() => update((d) => ({ ...d, recurring: [...d.recurring, { id: newId(), name: "", amount: 0, interval: "monthly", category: categories[0] }] }))}
+              addLabel="Ausgabe"
+              empty="Noch keine Fixkosten, z. B. Miete oder Versicherungen."
               columns={[
                 { key: "name", label: "Name", type: "text", width: "2fr" },
                 { key: "amount", label: "Betrag €", type: "money" },
                 { key: "interval", label: "Intervall", type: "select", options: INTERVALS },
-                { key: "asset", label: "Fließt in", type: "select", options: Object.fromEntries([["", "Keine Anlage"], ...data.assets.map((a) => [a.id, a.name || "Ohne Namen"])]) },
+                { key: "category", label: "Kategorie", type: "select", options: categories },
               ]}
               extra={(r) => eur(monthly(r.amount, r.interval))}
             />
-          </div>
-          <Categories data={data} update={update} />
-        </section>
-      )}
+            <div className="fin-savings">
+              <div className="panel-head">
+                <span className="label">Sparpläne</span>
+                <span className="tag">{eur(savingsPerMonth(data))} pro Monat</span>
+              </div>
+              <p className="fin-note">Gehen vom monatlichen Budget ab, zählen aber nicht als Ausgabe, sondern fließen in eine Anlage.</p>
+              <EditTable
+                rows={data.savings ?? []}
+                onChange={set("savings")}
+                onAdd={() => update((d) => ({ ...d, savings: [...(d.savings ?? []), { id: newId(), name: "", amount: 0, interval: "monthly", asset: "" }] }))}
+                addLabel="Sparplan"
+                empty="Noch keine Sparpläne, z. B. ein ETF-Sparplan."
+                columns={[
+                  { key: "name", label: "Name", type: "text", width: "2fr" },
+                  { key: "amount", label: "Betrag €", type: "money" },
+                  { key: "interval", label: "Intervall", type: "select", options: INTERVALS },
+                  { key: "asset", label: "Fließt in", type: "select", options: Object.fromEntries([["", "Keine Anlage"], ...data.assets.map((a) => [a.id, a.name || "Ohne Namen"])]) },
+                ]}
+                extra={(r) => eur(monthly(r.amount, r.interval))}
+              />
+            </div>
+            <Categories data={data} update={update} />
+          </section>
+        )}
 
-      {tab === "Einnahmen" && (
-        <section className="panel">
-          <div className="panel-head">
-            <span className="label">Einnahmequellen</span>
-            <span className="tag">{eur(incomePerMonth(data))} pro Monat</span>
-          </div>
-          <EditTable
-            rows={data.income}
-            onChange={set("income")}
-            onAdd={() => update((d) => ({ ...d, income: [...d.income, { id: newId(), name: "", amount: 0, interval: "monthly" }] }))}
-            addLabel="Einnahme"
-            empty="Noch keine Einnahmen, z. B. Gehalt."
-            columns={[
-              { key: "name", label: "Quelle", type: "text", width: "2fr" },
-              { key: "amount", label: "Betrag €", type: "money" },
-              { key: "interval", label: "Intervall", type: "select", options: INTERVALS },
-            ]}
-            extra={(r) => eur(monthly(r.amount, r.interval))}
-          />
-        </section>
-      )}
-
-      {tab === "Vermögen" && (
-        <div className="grid">
-          <section className="panel span-12">
+        {tab === "Einnahmen" && (
+          <section className="panel">
             <div className="panel-head">
-              <span className="label">Geld und Anlagen</span>
-              <span className="tag">Nettovermögen {eur(netWorth(data))}</span>
+              <span className="label">Einnahmequellen</span>
+              <span className="tag">{eur(incomePerMonth(data))} pro Monat</span>
             </div>
             <EditTable
-              rows={data.assets}
-              onChange={set("assets")}
-              onAdd={() => update((d) => ({ ...d, assets: [...d.assets, { id: newId(), name: "", kind: "konto", value: 0, rate: 0 }] }))}
-              addLabel="Konto oder Anlage"
-              empty="Noch keine Konten, Wertpapiere oder Immobilien."
+              rows={data.income}
+              onChange={set("income")}
+              onAdd={() => update((d) => ({ ...d, income: [...d.income, { id: newId(), name: "", amount: 0, interval: "monthly" }] }))}
+              addLabel="Einnahme"
+              empty="Noch keine Einnahmen, z. B. Gehalt."
               columns={[
-                { key: "name", label: "Name", type: "text", width: "2fr" },
-                { key: "kind", label: "Art", type: "select", options: ASSET_KINDS },
-                { key: "value", label: "Wert €", type: "confirmed", width: "1.4fr" },
-                { key: "rate", label: "Zins % p. a.", type: "percent" },
+                { key: "name", label: "Quelle", type: "text", width: "2fr" },
+                { key: "amount", label: "Betrag €", type: "money" },
+                { key: "interval", label: "Intervall", type: "select", options: INTERVALS },
               ]}
-              onConfirm={(row, _, value) => update((d) => ({ ...d, assets: d.assets.map((a) => (a.id === row.id ? confirmValue(a, value, today()) : a)) }))}
+              extra={(r) => eur(monthly(r.amount, r.interval))}
             />
           </section>
-          <section className="panel span-12">
-            <div className="panel-head">
-              <span className="label">Besitz</span>
-            </div>
-            <EditTable
-              rows={data.possessions}
-              onChange={set("possessions")}
-              onAdd={() => update((d) => ({ ...d, possessions: [...d.possessions, { id: newId(), name: "", value: 0 }] }))}
-              addLabel="Gegenstand"
-              empty="Noch kein Besitz, z. B. Auto, Möbel oder PC."
-              columns={[
-                { key: "name", label: "Gegenstand", type: "text", width: "2fr" },
-                { key: "value", label: "Zeitwert €", type: "confirmed", width: "1.4fr" },
-              ]}
-              onConfirm={(row, _, value) => update((d) => ({ ...d, possessions: d.possessions.map((p) => (p.id === row.id ? confirmValue(p, value, today()) : p)) }))}
-            />
-          </section>
-        </div>
-      )}
+        )}
 
-      {tab === "Käufe" && <Purchases data={data} set={set("purchases")} update={update} />}
+        {tab === "Vermögen" && (
+          <div className="grid">
+            <section className="panel span-12">
+              <div className="panel-head">
+                <span className="label">Geld und Anlagen</span>
+                <span className="tag">Nettovermögen {eur(netWorth(data))}</span>
+              </div>
+              <EditTable
+                rows={data.assets}
+                onChange={set("assets")}
+                onAdd={() => update((d) => ({ ...d, assets: [...d.assets, { id: newId(), name: "", kind: "konto", value: 0, rate: 0 }] }))}
+                addLabel="Konto oder Anlage"
+                empty="Noch keine Konten, Wertpapiere oder Immobilien."
+                columns={[
+                  { key: "name", label: "Name", type: "text", width: "2fr" },
+                  { key: "kind", label: "Art", type: "select", options: ASSET_KINDS },
+                  { key: "value", label: "Wert €", type: "confirmed", width: "1.4fr" },
+                  { key: "rate", label: "Zins % p. a.", type: "percent" },
+                ]}
+                onConfirm={(row, _, value) => update((d) => ({ ...d, assets: d.assets.map((a) => (a.id === row.id ? confirmValue(a, value, today()) : a)) }))}
+              />
+            </section>
+            <section className="panel span-12">
+              <div className="panel-head">
+                <span className="label">Besitz</span>
+              </div>
+              <EditTable
+                rows={data.possessions}
+                onChange={set("possessions")}
+                onAdd={() => update((d) => ({ ...d, possessions: [...d.possessions, { id: newId(), name: "", value: 0 }] }))}
+                addLabel="Gegenstand"
+                empty="Noch kein Besitz, z. B. Auto, Möbel oder PC."
+                columns={[
+                  { key: "name", label: "Gegenstand", type: "text", width: "2fr" },
+                  { key: "value", label: "Zeitwert €", type: "confirmed", width: "1.4fr" },
+                ]}
+                onConfirm={(row, _, value) => update((d) => ({ ...d, possessions: d.possessions.map((p) => (p.id === row.id ? confirmValue(p, value, today()) : p)) }))}
+              />
+            </section>
+          </div>
+        )}
 
-      {tab === "Budgets" && <Budgets data={data} update={update} set={set("budgets")} />}
+        {tab === "Käufe" && <Purchases data={data} set={set("purchases")} update={update} />}
+
+        {tab === "Budgets" && <Budgets data={data} update={update} set={set("budgets")} />}
+      </StoreGate>
     </div>
   );
 }

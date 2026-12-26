@@ -2,7 +2,8 @@
  * Storage for the modules until the PostgreSQL backend exists: one JSON
  * document per collection in <data>/store/<name>.json.
  *
- *   GET /api/store/<name>   the document, or 404 before the first save
+ *   GET /api/store/<name>   the document, 404 before the first save, or
+ *                           500 when it cannot be read
  *   PUT /api/store/<name>   replaces it; needs Content-Type: application/json,
  *                           which a form of another site cannot send
  */
@@ -42,7 +43,10 @@ export async function handleStore(req, res, path, dataDir) {
   if (req.method === "GET") {
     try {
       reply(200, readFileSync(file, "utf8"));
-    } catch {
+    } catch (e) {
+      // Only a missing file is "no document yet"; the app would replace an
+      // unreadable one with an empty document
+      if (e.code !== "ENOENT") throw e;
       reply(404);
     }
     return true;
