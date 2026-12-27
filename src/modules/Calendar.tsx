@@ -8,7 +8,8 @@ import {
   key,
   newId,
   nextBirthday,
-  occurrences,
+  itemsByDay,
+  mondayOf,
   parse,
   today,
   upcoming,
@@ -35,28 +36,14 @@ export function Calendar() {
   });
   const [draft, setDraft] = useState<Draft | null>(null);
   const now = today();
-  const color = (id?: string) => data.categories.find((c) => c.id === id)?.color ?? "#8c8c8c";
 
   // Six weeks from the Monday before the first of the month
   const first = key(month);
-  const gridStart = addDays(first, -((month.getDay() + 6) % 7));
+  const gridStart = mondayOf(first);
   const gridDays = Array.from({ length: 42 }, (_, i) => addDays(gridStart, i));
   const gridEnd = gridDays[41];
 
-  const byDay = useMemo(() => {
-    const map = new Map<string, { title: string; color: string; time?: string; id?: string }[]>();
-    const add = (k: string, item: { title: string; color: string; time?: string; id?: string }) => map.set(k, [...(map.get(k) ?? []), item]);
-    for (const e of data.events)
-      for (const o of occurrences(e, gridStart, gridEnd))
-        for (let k = o.date; k <= o.endDate; k = addDays(k, 1)) add(k, { title: e.title, color: color(e.category), time: k === o.date ? e.start : undefined, id: e.id });
-    for (const b of data.birthdays) {
-      const n = nextBirthday(b, gridStart);
-      if (n.date <= gridEnd) add(n.date, { title: `${b.name} (Geb.)`, color: "#f5b942" });
-    }
-    for (const list of map.values()) list.sort((a, b) => (a.time ?? "").localeCompare(b.time ?? ""));
-    return map;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [data, gridStart, gridEnd]);
+  const byDay = useMemo(() => itemsByDay(data, gridStart, gridEnd), [data, gridStart, gridEnd]);
 
   const soon = useMemo(() => upcoming(data, now, 30), [data, now]);
 

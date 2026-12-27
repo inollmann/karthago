@@ -28,7 +28,7 @@ Alternatives considered:
 | `src/app/modules.ts` | Module registry: ids, routes, German labels, icons |
 | `src/city/buildings.ts` | Landmark definitions and the default building → module assignment |
 | `src/city/assignments.tsx` | Assignment state, persisted in `localStorage` (`karthago-city-assignments`) until the backend exists |
-| `src/city/status.ts` | Live status per module: colour, text, count. Currently based on demo data |
+| `src/city/status.ts` | Live status per module: colour, text, count. From the stored data of the modules and the flat |
 | `src/city/CityPage.tsx` | The page: lazy-loads the scene, landmark index (desktop), chips and card (phone) |
 | `src/city/scene/CityScene.tsx` | Canvas, lighting (day/dusk), camera rig and controls |
 | `src/city/scene/framing.ts` | Finds the camera view that fills the window best |

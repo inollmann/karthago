@@ -2,14 +2,18 @@ import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import { useTheme } from "@/app/ThemeProvider";
 import { modules, isModuleId } from "@/app/modules";
+import { useHousehold } from "@/app/household";
 import { buildings } from "@/city/buildings";
 import { useCityAssignments } from "@/city/assignments";
+import { flatClient, useFlatState } from "@/flat/client";
 import { RotateCcw } from "@/components/icons";
 
 export function Settings() {
   const { theme, toggle } = useTheme();
   const { assignments, assign, reset } = useCityAssignments();
   const { hash } = useLocation();
+  const { status } = useHousehold();
+  useFlatState(); // Shows when Home Assistant connects
 
   // The city links here (#stadt) when a building has no module yet
   useEffect(() => {
@@ -88,22 +92,26 @@ export function Settings() {
         <section className="panel span-12">
           <div className="panel-head">
             <span className="label">System</span>
-            <span className="tag">Demo</span>
           </div>
           <div className="row-item">
             <span className="chip">Host</span>
             <span className="title">{window.location.host}</span>
-            <span className="amount">ohne Backend</span>
+            <span />
           </div>
           <div className="row-item">
-            <span className="chip">Datenbank</span>
-            <span className="title">PostgreSQL</span>
-            <span className="amount">nicht verbunden</span>
+            <span className="chip">Daten</span>
+            <span className="title">Auf dem eigenen Server</span>
+            <span className="amount">{status}</span>
+          </div>
+          <div className="row-item">
+            <span className="chip">Smart Home</span>
+            <span className="title">Home Assistant</span>
+            <span className="amount">{flatClient.mode === "live" ? "verbunden" : "nicht verbunden, Demo-Werte"}</span>
           </div>
           <div className="row-item">
             <span className="chip">Version</span>
             <span className="title">Karthago {__VERSION__}</span>
-            <span className="amount">App-Shell</span>
+            <span />
           </div>
           <div className="row-item assign-row">
             <span className="chip">Lizenz</span>

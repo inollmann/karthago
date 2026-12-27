@@ -14,11 +14,6 @@ export function Profile() {
             <span className="tag">Single-User</span>
           </div>
           <div className="row-item">
-            <span className="chip">Name</span>
-            <span className="title">Ivo</span>
-            <span />
-          </div>
-          <div className="row-item">
             <span className="chip">Rolle</span>
             <span className="title">Eigentümer</span>
             <span className="amount">alle Rechte</span>

@@ -4,7 +4,7 @@
 
 Karthago is a personal, modular, self-hosted organisation tool for the household. It covers finances, calendar, wish lists, mood tracking and the smart home, with user-defined custom modules planned. It opens on a 3D model of ancient Carthage in which each landmark leads to a module.
 
-> Status: early. The app shell, the 3D start page, the overview dashboard, a first version of the smart home interface with Home Assistant control and a password login exist. The other modules are placeholders, and the overview dashboard still shows synthetic demo data.
+> Status: early. The app shell, the 3D start page, the overview dashboard, finances, calendar, wish lists, mood tracking, a first version of the smart home interface with Home Assistant control and a password login exist. Custom modules are still a placeholder.
 
 The GUI is in German for now; English will follow. Code and documentation are in English.
 
@@ -15,7 +15,7 @@ The GUI is in German for now; English will follow. Code and documentation are in
 
   | Module | Status |
   |---|---|
-  | Übersicht (overview dashboard) | Exists, with demo data |
+  | Übersicht (overview dashboard) | Works: net worth, spending, mood of the last 7 days, wishes, week, purchases and next events from the other modules |
   | Finanzen | Works: fixed costs, income, assets with interest, possessions, purchases with filters, budgets, ring chart, Sankey, net worth over time with projection. Receipts are not attached yet |
   | Kalender | Works: month view, one-off, multi-day and recurring events, categories with colours, people, birthdays with reminders |
   | Wunschlisten | Works: several lists, wishes with priority and notes, model options with price, link and note, totals, search on idealo.de |
@@ -89,7 +89,7 @@ src/
     scene/    three.js scene: model, lamps, camera, touch control
   components/ Shared UI components and charts
   modules/    One file per module page
-  data/       Synthetic demo data (to be replaced by the API)
+  data/       Loading and saving of the stored documents
   styles/     Design tokens, base styles, app and city styles
 public/brand/ Logo variants (SVG)
 examples/home/ Invented example home

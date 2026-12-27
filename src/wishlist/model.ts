@@ -33,6 +33,10 @@ export function priceOf(w: Wish): number | null {
   return prices.length ? Math.min(...prices) : null;
 }
 
+/** Open wishes of all lists, the most important first */
+export const openWishes = (d: WishData) =>
+  d.wishes.filter((w) => w.status === "offen").sort((a, b) => a.priority - b.priority || a.title.localeCompare(b.title, "de"));
+
 /** Sum of the open wishes of a list, and how many of them have no price yet. */
 export function totalOf(wishes: Wish[], list: string) {
   let sum = 0,

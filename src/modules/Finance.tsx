@@ -9,6 +9,7 @@ import {
   EMPTY,
   INTERVALS,
   budgetUse,
+  categoryColor,
   confirmValue,
   fixedPerMonth,
   incomePerMonth,
@@ -22,7 +23,7 @@ import {
   TREND_MONTHS,
   purchasesIn,
   savingsPerMonth,
-  spendingByCategory,
+  spendingParts,
   withSnapshot,
   worthHistory,
   type FinanceData,
@@ -30,7 +31,6 @@ import {
 
 const TABS = ["Übersicht", "Fixkosten", "Einnahmen", "Vermögen", "Käufe", "Budgets"] as const;
 type Tab = (typeof TABS)[number];
-const PALETTE = ["#4f8cff", "#f5b942", "#ff6b6b", "#b48cff", "#5fd068", "#ff9f5a", "#8c8c8c", "#e86bd1", "#5ad1e8"];
 const eur = (n: number) => n.toLocaleString("de-DE", { style: "currency", currency: "EUR" });
 const thisMonth = () => new Date().toISOString().slice(0, 7);
 const today = () => new Date().toISOString().slice(0, 10);
@@ -42,7 +42,7 @@ export function Finance() {
   // Every change also records the net worth of this month
   const update = (change: (d: FinanceData) => FinanceData) => store.update((d) => withSnapshot(change(d), thisMonth()));
   const set = <K extends keyof FinanceData>(k: K) => (v: FinanceData[K]) => update((d) => ({ ...d, [k]: v }));
-  const color = (c: string) => PALETTE[Math.max(0, data.categories.indexOf(c)) % PALETTE.length];
+  const color = (c: string) => categoryColor(data, c);
   const categories = data.categories;
 
   return (
@@ -186,8 +186,7 @@ type Update = (change: (d: FinanceData) => FinanceData) => void;
 
 function Overview({ data, color }: { data: FinanceData; color: (c: string) => string }) {
   const month = thisMonth();
-  const spent = spendingByCategory(data, month);
-  const parts = [...spent].filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).map(([name, value]) => ({ name, value, color: color(name) }));
+  const parts = spendingParts(data, month);
   const income = incomePerMonth(data);
   const left = leftIn(data, month);
   const flow = useMemo(() => moneyFlow(data, month), [data, month]);

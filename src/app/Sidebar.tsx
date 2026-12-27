@@ -2,17 +2,21 @@ import { useState, type MouseEvent } from "react";
 import { Link, NavLink } from "react-router-dom";
 import type { LucideIcon } from "lucide-react";
 import { Mark } from "@/components/Mark";
-import { home, modules } from "@/app/modules";
+import { useHousehold } from "@/app/household";
+import { home, modules, type ModuleId } from "@/app/modules";
+import { useToday } from "@/app/useToday";
+import { formatRating, recentAverage } from "@/mood/model";
+import { openWishes } from "@/wishlist/model";
 
-type Entry = { to: string; label: string; meta?: string; icon: LucideIcon };
+type Entry = { id: ModuleId; to: string; label: string; meta?: string; icon: LucideIcon };
 
 const main: Entry[] = modules
   .filter((m) => m.slot === "main")
-  .map((m) => ({ to: m.path, label: m.label, meta: m.meta, icon: m.icon }));
+  .map((m) => ({ id: m.id, to: m.path, label: m.label, meta: m.meta, icon: m.icon }));
 
 const foot: Entry[] = modules
   .filter((m) => m.slot === "foot")
-  .map((m) => ({ to: m.path, label: m.label, icon: m.icon }));
+  .map((m) => ({ id: m.id, to: m.path, label: m.label, icon: m.icon }));
 
 function RailLink({ entry, onPick }: { entry: Entry; onPick: (e: MouseEvent<HTMLElement>) => void }) {
   const Icon = entry.icon;
@@ -30,7 +34,20 @@ function RailLink({ entry, onPick }: { entry: Entry; onPick: (e: MouseEvent<HTML
   );
 }
 
+/** Second lines with live values. Until the data is loaded, the fixed ones stay. */
+function useLiveMeta(): Partial<Record<ModuleId, string>> {
+  const { wishes, mood, ready } = useHousehold();
+  const today = useToday();
+  if (!ready) return {};
+  const average = recentAverage(mood.days, today);
+  return {
+    wuensche: `${openWishes(wishes).length} offen`,
+    mood: average === null ? "Keine aktuelle Bewertung" : `Ø 7 Tage · ${formatRating(average)}`,
+  };
+}
+
 export function Sidebar() {
+  const live = useLiveMeta();
   // After a click with the mouse the rail folds in, until the pointer has left it once
   const [rest, setRest] = useState(false);
   const pick = (e: MouseEvent<HTMLElement>) => {
@@ -51,7 +68,7 @@ export function Sidebar() {
       <div className="rail-section-label">Loops</div>
       <div className="rail-loops">
         {main.map((e) => (
-          <RailLink key={e.to} entry={e} onPick={pick} />
+          <RailLink key={e.to} entry={{ ...e, meta: live[e.id] ?? e.meta }} onPick={pick} />
         ))}
       </div>
 

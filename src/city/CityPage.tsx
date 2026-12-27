@@ -13,7 +13,7 @@ import { moduleById, type ModuleDef } from "@/app/modules";
 import { useTheme } from "@/app/ThemeProvider";
 import { buildings, buildingById, type BuildingId } from "@/city/buildings";
 import { useCityAssignments } from "@/city/assignments";
-import { moduleStatus } from "@/city/status";
+import { NO_MODULE, useModuleStatus } from "@/city/status";
 import type { BuildingState, CitySceneCtx } from "@/city/scene/context";
 import { ArrowRight, RotateCcw, X } from "@/components/icons";
 
@@ -43,6 +43,7 @@ export function CityPage() {
   const navigate = useNavigate();
   const { theme } = useTheme();
   const { assignments } = useCityAssignments();
+  const status = useModuleStatus();
   const compact = useMedia("(max-width: 720px), (pointer: coarse)");
   const webgl = useMemo(hasWebGL, []);
   const [hovered, setHovered] = useState<BuildingId | null>(null);
@@ -56,10 +57,10 @@ export function CityPage() {
     const out = {} as Record<BuildingId, BuildingState>;
     for (const b of buildings) {
       const id = assignments[b.id];
-      out[b.id] = { module: id ? moduleById[id] : null, status: moduleStatus(id) };
+      out[b.id] = { module: id ? moduleById[id] : null, status: id ? status[id] : NO_MODULE };
     }
     return out;
-  }, [assignments]);
+  }, [assignments, status]);
 
   const open = (id: BuildingId) => {
     const m = state[id].module;

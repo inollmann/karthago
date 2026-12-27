@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { moveDay, typedRating } from "./model.ts";
+import { moveDay, recentAverage, typedRating } from "./model.ts";
 
 test("moving by days and months stays on real days and out of the future", () => {
   const last = "2026-12-26";
@@ -19,4 +19,12 @@ test("1 and 0 in a row make a 10, but only on the same day and quickly", () => {
   assert.equal(typedRating({ key: "2026-12-24", digit: 0, at: 2500 }, one), 0);
   assert.equal(typedRating({ key: "2026-12-25", digit: 0, at: 1500 }, one), 0);
   assert.equal(typedRating({ key: "2026-12-24", digit: 7, at: 1500 }, one), 7);
+});
+
+test("the average of the last 7 days counts today only once it is rated", () => {
+  const days = { "2026-12-19": 0, "2026-12-20": 4, "2026-12-26": 8, "2026-12-28": 10 };
+  assert.equal(recentAverage(days, "2026-12-27"), 6); // the 20th to the 26th
+  assert.equal(recentAverage({ ...days, "2026-12-27": 2 }, "2026-12-27"), 5); // the 21st to the 27th
+  assert.equal(recentAverage(days, "2026-12-10"), null);
+  assert.equal(recentAverage({ "2026-12-31": 0 }, "2027-01-02"), 0);
 });
