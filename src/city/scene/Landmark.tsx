@@ -11,6 +11,7 @@
 import { useContext, useEffect, useRef, type ReactNode } from "react";
 import { Html, Outlines } from "@react-three/drei";
 import type { ThreeEvent } from "@react-three/fiber";
+import { Vector3, type Camera, type Object3D } from "three";
 import { buildingById, type BuildingId } from "@/city/buildings";
 import { heightAt } from "@/city/scene/terrain";
 import { ACCENT } from "@/city/status";
@@ -42,6 +43,23 @@ const HIT: Record<BuildingId, Volume[]> = {
   neubau: [{ size: [12, 5, 7], shift: [0.5, 0, 0] }, { size: [4, 8.5, 2.5], shift: [3, 0, -1] }],
 };
 
+/** Distance of the label to the edges of the view, in pixels */
+const EDGE = 12;
+const point = new Vector3();
+
+/** Where the centre of the label goes: at its landmark, but always completely inside the view */
+function labelPosition(label: HTMLElement | null, anchor: Object3D, camera: Camera, view: { width: number; height: number }) {
+  point.setFromMatrixPosition(anchor.matrixWorld).project(camera);
+  const keep = (at: number, length: number, room: number) => {
+    const half = length / 2 + EDGE;
+    return half * 2 > room ? room / 2 : Math.min(Math.max(at, half), room - half);
+  };
+  return [
+    keep(((point.x + 1) / 2) * view.width, label?.offsetWidth ?? 0, view.width),
+    keep(((1 - point.y) / 2) * view.height, label?.offsetHeight ?? 0, view.height),
+  ];
+}
+
 const LEAVE_MS = 120;
 /** Shared by all landmarks: entering one cancels the pending leave of another */
 let leaving = 0;
@@ -70,6 +88,7 @@ export function Landmark({ id, children }: { id: BuildingId; children: ReactNode
     }, LEAVE_MS);
   };
   useEffect(() => () => window.clearTimeout(leaving), []);
+  const label = useRef<HTMLDivElement>(null);
   const pressedAt = useRef(0);
   const down = (e: ThreeEvent<PointerEvent>) => {
     e.stopPropagation();
@@ -93,8 +112,14 @@ export function Landmark({ id, children }: { id: BuildingId; children: ReactNode
         ))}
       </group>
       {on && !compact && (
-        <Html position={[x, heightAt(x, z) + def.labelHeight, z]} center zIndexRange={[30, 0]} style={{ pointerEvents: "none" }}>
-          <div className="city-label">
+        <Html
+          position={[x, heightAt(x, z) + def.labelHeight, z]}
+          center
+          zIndexRange={[30, 0]}
+          style={{ pointerEvents: "none" }}
+          calculatePosition={(anchor, camera, view) => labelPosition(label.current, anchor, camera, view)}
+        >
+          <div className="city-label" ref={label}>
             <span className="city-label__module">{module?.label ?? "Kein Modul"}</span>
             <span className="city-label__name">{def.name}</span>
             <span className="city-label__status">

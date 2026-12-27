@@ -56,6 +56,7 @@ Confirmed modules:
   - Purchases with an optional receipt attached, recorded as single items or a total amount. The purchase history can be filtered.
   - Charts wherever useful: net worth over time, household ring chart, Sankey.
   - Several budgets, each with a freely chosen set of categories.
+  - A calculator for the real cost of something that is partly tax-deductible, with a tax profile that each user fills in.
 - **Calendar:**
   - Events with categories and configurable colours.
   - A birthday list with an adjustable reminder (days in advance).

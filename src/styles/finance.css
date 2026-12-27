@@ -63,3 +63,11 @@
 .fin-confirm__actions { display: flex; gap: 2px; min-width: 92px; }
 .fin-confirm.dirty input { border-color: #f5b942; }
 .fin-confirm input[aria-invalid="true"] { border-color: #ff6b6b; }
+/* Tab "Steuern" */
+.fin-warn { color: #f5b942; }
+.fin-deductions { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-2); font-size: var(--fs-sm); }
+.fin-deductions li { display: grid; grid-template-columns: minmax(0, 1fr) auto 100px; gap: var(--sp-3); }
+.fin-deductions .sub { color: var(--text-dim); }
+.fin-deductions .num { text-align: right; font-variant-numeric: tabular-nums; }
+.fin-theory-head { margin: var(--sp-3) 0 var(--sp-1); font-size: var(--fs-xs); color: var(--text-dim); }
+.theory dd, .fin-kpis .theory dd { color: var(--text-dim); font-size: var(--fs-xl); }

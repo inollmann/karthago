@@ -8,6 +8,8 @@
   position: absolute;
   inset: 0;
   overflow: hidden;
+  /* Labels stay below the search results of the top bar */
+  isolation: isolate;
   background: var(--ground);
 }
 
@@ -136,16 +138,16 @@
   display: flex;
   flex-direction: column;
   gap: 1px;
+  width: max-content;
   min-width: 180px;
+  max-width: 340px;
   padding: var(--sp-2) var(--sp-3);
-  white-space: nowrap;
   color: var(--text);
   box-shadow: var(--elev-2), 0 0 0 1px var(--accent-line);
-  transform: translateY(-8px);
   animation: city-label-in var(--t-base) var(--ease-out);
 }
 @keyframes city-label-in {
-  from { opacity: 0; transform: translateY(0); }
+  from { opacity: 0; transform: translateY(8px); }
 }
 .city-label__module { font-size: var(--fs-md); font-weight: 600; }
 .city-label__name { font-size: var(--fs-xs); color: var(--text-dim); }
