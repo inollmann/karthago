@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.7
+
+- Keep city labels in view and estimate costs after tax (#4)
+
 ## 0.3.6
 
 - Show real data everywhere, add search and quick entry (#3)
