@@ -122,6 +122,29 @@ export function nextBirthday(b: Birthday, from: string) {
   return { date, inDays: daysBetween(from, date), age: b.yearKnown ? year - born.getFullYear() : null };
 }
 
+export type DayItem = { title: string; color: string; time?: string; /** id of the event, none for birthdays */ id?: string };
+
+/** What happens on each of the days from..to (at most a year), sorted by time. Events over several days are on each of them. */
+export function itemsByDay(data: CalendarData, from: string, to: string): Map<string, DayItem[]> {
+  const map = new Map<string, DayItem[]>();
+  const add = (k: string, item: DayItem) => k >= from && k <= to && map.set(k, [...(map.get(k) ?? []), item]);
+  const color = (id?: string) => data.categories.find((c) => c.id === id)?.color ?? "#8c8c8c";
+  for (const e of data.events)
+    for (const o of occurrences(e, from, to))
+      for (let k = o.date; k <= o.endDate; k = addDays(k, 1)) add(k, { title: e.title, color: color(e.category), time: k === o.date ? e.start : undefined, id: e.id });
+  for (const b of data.birthdays) add(nextBirthday(b, from).date, { title: `${b.name} (Geb.)`, color: "#f5b942" });
+  for (const list of map.values()) list.sort((a, b) => (a.time ?? "").localeCompare(b.time ?? ""));
+  return map;
+}
+
+export const mondayOf = (k: string) => addDays(k, -((parse(k).getDay() + 6) % 7));
+
+/** Calendar week after ISO 8601: week 1 is the one with the first Thursday of the year */
+export function isoWeek(k: string) {
+  const thursday = addDays(mondayOf(k), 3);
+  return Math.floor(daysBetween(`${thursday.slice(0, 4)}-01-01`, thursday) / 7) + 1;
+}
+
 /** Everything in the next days: occurrences and birthdays, sorted. */
 export function upcoming(data: CalendarData, from: string, days: number) {
   const to = addDays(from, days);

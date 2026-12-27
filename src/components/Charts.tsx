@@ -73,21 +73,21 @@ export function Ring({ data }: { data: { name: string; value: number; color: str
   );
 }
 
-export function Meter({ value, max = 10 }: { value: number; max?: number }) {
+export function Meter({ value, label, max = 10 }: { value: number; label: string; max?: number }) {
   return (
-    <div className="meter" aria-label={`Stimmung ${value} von ${max}`}>
+    <div className="meter" role="img" aria-label={`Stimmung: ${label} von ${max}`}>
       <div className="meter-bar" aria-hidden="true">
         {Array.from({ length: max }, (_, i) => (
           <span
             key={i}
-            className={`meter-seg ${i < value ? "on" : ""}`}
-            style={i < value ? { background: `var(--m${i + 1})` } : undefined}
+            className={`meter-seg ${i < Math.round(value) ? "on" : ""}`}
+            style={i < Math.round(value) ? { background: `var(--m${i + 1})` } : undefined}
           />
         ))}
       </div>
       <div className="meter-foot">
         <span>0</span>
-        <span>heute {value}</span>
+        <span>{label}</span>
         <span>{max}</span>
       </div>
     </div>

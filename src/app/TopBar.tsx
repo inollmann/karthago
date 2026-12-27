@@ -1,6 +1,8 @@
 import { useLocation } from "react-router-dom";
+import { QuickAdd } from "@/app/QuickAdd";
+import { SearchBox } from "@/app/SearchBox";
 import { useTheme } from "@/app/ThemeProvider";
-import { Search, Plus, Sun, Moon, Bell, Command } from "@/components/icons";
+import { Sun, Moon } from "@/components/icons";
 import { titleForPath } from "@/app/modules";
 
 export function TopBar() {
@@ -11,23 +13,12 @@ export function TopBar() {
   return (
     <header className="topbar">
       <div className="crumbs">
-        <span>Karthago</span>
+        <span className="root">Karthago</span>
         <span className="sep" aria-hidden="true">/</span>
         <span className="now">{current}</span>
       </div>
 
-      <label className="scan">
-        <Search />
-        <input
-          id="scan-input"
-          type="search"
-          placeholder="Alle Loops durchsuchen — Termine, Buchungen, Wünsche"
-          aria-label="Alle Loops durchsuchen"
-        />
-        <kbd>
-          <Command size={11} />K
-        </kbd>
-      </label>
+      <SearchBox />
 
       <div className="topbar-actions">
         <button
@@ -39,17 +30,7 @@ export function TopBar() {
         >
           {theme === "dark" ? <Sun /> : <Moon />}
         </button>
-        <button className="icon-btn" type="button" aria-label="Benachrichtigungen" title="Benachrichtigungen">
-          <Bell />
-        </button>
-        <button
-          className="btn btn--primary"
-          type="button"
-          onClick={() => document.getElementById("scan-input")?.focus()}
-        >
-          <Plus />
-          Schnell
-        </button>
+        <QuickAdd />
       </div>
     </header>
   );

@@ -15,8 +15,6 @@ export {
   Plus,
   Sun,
   Moon,
-  Bell,
-  Command,
   ArrowUpRight,
   ArrowDownRight,
   Minus,

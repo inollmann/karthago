@@ -237,6 +237,38 @@
   background: var(--surface-2);
 }
 
+/* Treffer der Suche */
+.scan input::-webkit-search-cancel-button { display: none; }
+.scan-results {
+  position: absolute;
+  top: calc(100% + var(--sp-2));
+  left: 0;
+  right: 0;
+  max-height: min(480px, calc(100dvh - var(--topbar-h) - 24px));
+  overflow-y: auto;
+  padding: var(--sp-2);
+  background: var(--surface-2);
+  border-radius: var(--r-lg);
+  box-shadow: var(--elev-3);
+}
+.scan-results ul { list-style: none; margin: 0; padding: 0; }
+.scan-results li {
+  display: grid;
+  grid-template-columns: 86px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--r-md);
+  font-size: var(--fs-sm);
+  cursor: pointer;
+}
+.scan-results li[aria-selected="true"] { background: var(--surface-3); }
+.scan-results .chip { justify-self: start; }
+.scan-results .sub { color: var(--text-dim); font-size: var(--fs-xs); }
+.scan-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.scan-value { display: flex; flex-direction: column; align-items: flex-end; font-variant-numeric: tabular-nums; }
+.scan-results p { margin: 0; padding: var(--sp-2) var(--sp-3); font-size: var(--fs-sm); color: var(--text-dim); }
+
 .topbar-actions { display: flex; align-items: center; gap: var(--sp-2); }
 
 .icon-btn {
@@ -280,6 +312,27 @@
   background: var(--accent);
   box-shadow: var(--elev-2);
 }
+
+/* Neuer Eintrag ("+") */
+.btn--plus { width: 36px; padding: 0; justify-content: center; }
+.btn--plus svg { width: 18px; height: 18px; }
+.quick {
+  width: min(420px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: var(--sp-5);
+  border: none;
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--elev-3);
+}
+.quick::backdrop { background: rgba(0, 0, 0, 0.6); }
+.quick-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--sp-4); }
+.quick-head h2 { font-size: var(--fs-lg); }
+.quick .fin-tabs { background: var(--surface-2); }
+.quick .btn--primary { justify-content: center; }
+.quick-error { margin: 0; font-size: var(--fs-sm); color: var(--danger); }
 
 /* Main / canvas ------------------------------------------------------- */
 .main {
@@ -385,6 +438,9 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Hinweis in einem Panel ohne Daten */
+.panel-empty { margin: 0; font-size: var(--fs-sm); color: var(--text-dim); }
+
 /* Laden und Speichern (components/StoreStatus.tsx) */
 .tag--error { color: var(--danger); }
 .store-note {
@@ -404,7 +460,7 @@
   font-variant-numeric: tabular-nums;
 }
 .readout .delta {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: 4px;
   margin-top: var(--sp-2);
@@ -463,6 +519,8 @@
   text-align: right;
   min-width: 48px;
 }
+/* Mit Wochentag, z. B. "Mo., 28. Dez." */
+.row-item .when--long { min-width: 92px; text-align: left; }
 .row-item .title { color: var(--text); }
 .row-item .sub { color: var(--text-faint); font-size: var(--fs-xs); }
 .row-item .amount { font-variant-numeric: tabular-nums; color: var(--text); }
@@ -478,10 +536,10 @@
   display: inline-block;
 }
 .row-item .chip { grid-column: 1; }
-.row-item .chip.accent { color: var(--text); background: var(--surface-3); }
+.row-item .chip.accent { grid-column: 3; color: var(--text); background: var(--surface-3); }
 
 /* Week strip (Kalender) */
-.week { display: grid; grid-template-columns: repeat(7, 1fr); gap: var(--sp-2); }
+.week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--sp-2); }
 .day {
   border: none;
   border-radius: var(--r-md);
@@ -618,10 +676,25 @@
   .canvas { padding: var(--sp-4) var(--sp-4) var(--sp-7); }
   .console-head { flex-direction: column; align-items: flex-start; }
   .console-head .clock { text-align: left; }
-  .scan { display: none; }
+  .topbar { gap: var(--sp-3); padding: 0 var(--sp-4); }
+  .topbar .crumbs .root, .topbar .crumbs .sep, .scan kbd { display: none; }
+  /* Below 16px, iOS zooms into the field */
+  .scan input { font-size: 16px; padding-right: var(--sp-3); }
+  .quick .cal-form :is(input, select) { font-size: 16px; }
+  .scan-results {
+    position: fixed;
+    top: calc(env(safe-area-inset-top) + var(--topbar-h) + 4px);
+    left: calc(env(safe-area-inset-left) + var(--rail-collapsed) + 8px);
+    right: calc(env(safe-area-inset-right) + 8px);
+  }
+  .scan-results li { grid-template-columns: minmax(0, 1fr) auto; }
+  .scan-results .chip { grid-column: 1 / -1; }
   .span-4 { grid-column: span 12; }
-  .week { grid-template-columns: repeat(7, 1fr); }
-  .day { min-height: 64px; }
+  /* One day per line, so that the titles stay readable */
+  .week { grid-template-columns: minmax(0, 1fr); }
+  .day { min-height: 0; flex-direction: row; flex-wrap: wrap; align-items: center; padding: var(--sp-2) var(--sp-3); }
+  .day .dn, .day .dt { min-width: 22px; }
+  .row-item .when--long { min-width: 0; }
   .ring-wrap { flex-direction: column; align-items: flex-start; }
 }
 

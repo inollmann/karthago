@@ -2,10 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Trash2 } from "lucide-react";
 import { StoreGate, StoreTag } from "@/components/StoreStatus";
 import { useStore } from "@/data/store";
-import { dayKey, daysIn, moveDay, pad, todayKey, typedRating, type Typed } from "@/mood/model";
-
-/** Stored in the collection "mood": one rating from 0 to 10 per day (YYYY-MM-DD). */
-type MoodData = { days: Record<string, number> };
+import { EMPTY, avg, dayKey, daysIn, formatRating as fmt, moveDay, pad, todayKey, typedRating, type MoodData, type Typed } from "@/mood/model";
 
 const MONTHS = ["Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez"];
 const RATINGS = Array.from({ length: 11 }, (_, v) => v);
@@ -13,8 +10,6 @@ const RATINGS = Array.from({ length: 11 }, (_, v) => v);
 /** 0 = dark red, 5 = dark yellow, 10 = dark green. */
 export const moodColor = (v: number) => `hsl(${v * 13} 70% ${34 + 8 * Math.sin((v / 10) * Math.PI)}%)`;
 
-const avg = (values: number[]) => (values.length ? values.reduce((a, b) => a + b, 0) / values.length : null);
-const fmt = (v: number | null) => (v === null ? "–" : v.toLocaleString("de-DE", { minimumFractionDigits: 1, maximumFractionDigits: 1 }));
 const dateText = (key: string, options: Intl.DateTimeFormatOptions) => new Date(`${key}T12:00:00`).toLocaleDateString("de-DE", options);
 
 function monthAverages(days: Record<string, number>, year: number) {
@@ -33,7 +28,7 @@ export function parseMoodFile(text: string): Record<string, number> {
 }
 
 export function Mood() {
-  const store = useStore<MoodData>("mood", { days: {} });
+  const store = useStore<MoodData>("mood", EMPTY);
   const { value, update } = store;
   const days = value.days;
   const today = todayKey();
@@ -73,7 +68,7 @@ export function Mood() {
   const onKey = (e: KeyboardEvent) => {
     if (e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented) return;
     const target = e.target as HTMLElement;
-    if (target.closest("input, select, textarea, [contenteditable]")) return;
+    if (target.closest("input, select, textarea, [contenteditable], dialog")) return;
     const inGrid = Boolean(grid.current?.contains(target));
     // Up and down scroll the page, unless a day has the focus
     const step = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ...(inGrid && { ArrowUp: [0, -1], ArrowDown: [0, 1] }) }[e.key];

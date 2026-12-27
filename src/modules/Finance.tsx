@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useTarget } from "@/app/target";
 import { useStore } from "@/data/store";
 import { StoreGate, StoreTag } from "@/components/StoreStatus";
 import { Ring } from "@/components/Charts";
@@ -9,6 +10,7 @@ import {
   EMPTY,
   INTERVALS,
   budgetUse,
+  categoryColor,
   confirmValue,
   fixedPerMonth,
   incomePerMonth,
@@ -22,7 +24,7 @@ import {
   TREND_MONTHS,
   purchasesIn,
   savingsPerMonth,
-  spendingByCategory,
+  spendingParts,
   withSnapshot,
   worthHistory,
   type FinanceData,
@@ -30,7 +32,6 @@ import {
 
 const TABS = ["Übersicht", "Fixkosten", "Einnahmen", "Vermögen", "Käufe", "Budgets"] as const;
 type Tab = (typeof TABS)[number];
-const PALETTE = ["#4f8cff", "#f5b942", "#ff6b6b", "#b48cff", "#5fd068", "#ff9f5a", "#8c8c8c", "#e86bd1", "#5ad1e8"];
 const eur = (n: number) => n.toLocaleString("de-DE", { style: "currency", currency: "EUR" });
 const thisMonth = () => new Date().toISOString().slice(0, 7);
 const today = () => new Date().toISOString().slice(0, 10);
@@ -39,10 +40,17 @@ export function Finance() {
   const store = useStore<FinanceData>("finance", EMPTY);
   const { value: data } = store;
   const [tab, setTab] = useState<Tab>("Übersicht");
+  // The purchase that was picked in the search; a new object for every pick
+  const [found, setFound] = useState<{ title: string; month: string; pick: number }>({ title: "", month: "", pick: 0 });
+  useTarget(store.state, (hit) => {
+    setTab(hit.kind === "purchase" ? "Käufe" : "Fixkosten");
+    const purchase = hit.kind === "purchase" && data.purchases.find((p) => p.id === hit.id);
+    if (purchase) setFound((f) => ({ title: purchase.title.trim(), month: purchase.date.slice(0, 7), pick: f.pick + 1 }));
+  });
   // Every change also records the net worth of this month
   const update = (change: (d: FinanceData) => FinanceData) => store.update((d) => withSnapshot(change(d), thisMonth()));
   const set = <K extends keyof FinanceData>(k: K) => (v: FinanceData[K]) => update((d) => ({ ...d, [k]: v }));
-  const color = (c: string) => PALETTE[Math.max(0, data.categories.indexOf(c)) % PALETTE.length];
+  const color = (c: string) => categoryColor(data, c);
   const categories = data.categories;
 
   return (
@@ -57,7 +65,7 @@ export function Finance() {
       <StoreGate store={store}>
         <div className="fin-tabs" role="tablist">
           {TABS.map((t) => (
-            <button key={t} type="button" role="tab" aria-selected={tab === t} className={tab === t ? "on" : ""} onClick={() => setTab(t)}>
+            <button key={t} type="button" role="tab" aria-selected={tab === t} className={tab === t ? "on" : ""} onClick={() => (setTab(t), setFound((f) => ({ title: "", month: "", pick: f.pick })))}>
               {t}
             </button>
           ))}
@@ -174,7 +182,7 @@ export function Finance() {
           </div>
         )}
 
-        {tab === "Käufe" && <Purchases data={data} set={set("purchases")} update={update} />}
+        {tab === "Käufe" && <Purchases key={found.pick} found={found} data={data} set={set("purchases")} update={update} />}
 
         {tab === "Budgets" && <Budgets data={data} update={update} set={set("budgets")} />}
       </StoreGate>
@@ -186,8 +194,7 @@ type Update = (change: (d: FinanceData) => FinanceData) => void;
 
 function Overview({ data, color }: { data: FinanceData; color: (c: string) => string }) {
   const month = thisMonth();
-  const spent = spendingByCategory(data, month);
-  const parts = [...spent].filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).map(([name, value]) => ({ name, value, color: color(name) }));
+  const parts = spendingParts(data, month);
   const income = incomePerMonth(data);
   const left = leftIn(data, month);
   const flow = useMemo(() => moneyFlow(data, month), [data, month]);
@@ -249,10 +256,10 @@ function Overview({ data, color }: { data: FinanceData; color: (c: string) => st
   );
 }
 
-function Purchases({ data, set, update }: { data: FinanceData; set: (v: FinanceData["purchases"]) => void; update: Update }) {
-  const [month, setMonth] = useState("");
+function Purchases({ found, data, set, update }: { found: { title: string; month: string }; data: FinanceData; set: (v: FinanceData["purchases"]) => void; update: Update }) {
+  const [month, setMonth] = useState(found.month);
   const [category, setCategory] = useState("");
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(found.title);
   const shown = data.purchases
     .filter((p) => (!month || p.date.startsWith(month)) && (!category || p.category === category) && (!query || p.title.toLowerCase().includes(query.toLowerCase())))
     .sort((a, b) => b.date.localeCompare(a.date));

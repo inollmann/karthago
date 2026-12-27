@@ -33,7 +33,7 @@ export type ModuleDef = {
   path: string;
   /** German UI label */
   label: string;
-  /** Short secondary line shown in the expanded sidebar */
+  /** Short secondary line shown in the expanded sidebar; Sidebar.tsx replaces some with live values */
   meta?: string;
   icon: LucideIcon;
   /** Placement in the sidebar */
@@ -44,8 +44,8 @@ export const modules: ModuleDef[] = [
   { id: "uebersicht", path: "/uebersicht", label: "Übersicht", meta: "Dashboard", icon: Gauge, slot: "main" },
   { id: "finanzen", path: "/finanzen", label: "Finanzen", meta: "Haushalt", icon: Wallet, slot: "main" },
   { id: "kalender", path: "/kalender", label: "Kalender", meta: "Termine", icon: CalendarDays, slot: "main" },
-  { id: "wuensche", path: "/wuensche", label: "Wunschlisten", meta: "3 offen", icon: ListChecks, slot: "main" },
-  { id: "mood", path: "/mood", label: "Mood-Tracker", meta: "Heute · 7", icon: Smile, slot: "main" },
+  { id: "wuensche", path: "/wuensche", label: "Wunschlisten", meta: "Wünsche", icon: ListChecks, slot: "main" },
+  { id: "mood", path: "/mood", label: "Mood-Tracker", meta: "Stimmung", icon: Smile, slot: "main" },
   { id: "wohnung", path: "/wohnung", label: homeName, meta: "Smart Home", icon: House, slot: "main" },
   { id: "custom", path: "/custom", label: "Custom-Module", meta: "keine", icon: Boxes, slot: "main" },
   { id: "einstellungen", path: "/einstellungen", label: "Einstellungen", icon: Settings, slot: "foot" },

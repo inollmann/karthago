@@ -49,6 +49,9 @@ export const EMPTY: FinanceData = {
   history: [],
 };
 
+const PALETTE = ["#4f8cff", "#f5b942", "#ff6b6b", "#b48cff", "#5fd068", "#ff9f5a", "#8c8c8c", "#e86bd1", "#5ad1e8"];
+export const categoryColor = (d: FinanceData, category: string) => PALETTE[Math.max(0, d.categories.indexOf(category)) % PALETTE.length];
+
 export const newId = () => Math.random().toString(36).slice(2, 10);
 export const monthly = (amount: number, interval: Interval) => amount * PER_MONTH[interval];
 export const round2 = (n: number) => Math.round(n * 100) / 100;
@@ -69,6 +72,13 @@ export function spendingByCategory(d: FinanceData, month: string) {
   for (const p of d.purchases) if (p.date.startsWith(month)) add(p.category, p.amount);
   return out;
 }
+
+/** The same as parts of a ring chart, largest first */
+export const spendingParts = (d: FinanceData, month: string) =>
+  [...spendingByCategory(d, month)]
+    .filter(([, v]) => v > 0)
+    .sort((a, b) => b[1] - a[1])
+    .map(([name, value]) => ({ name, value, color: categoryColor(d, name) }));
 
 /** How much of each budget is used in a month. */
 export function budgetUse(d: FinanceData, month: string) {

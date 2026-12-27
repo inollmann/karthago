@@ -10,7 +10,7 @@ const LABEL: Record<SaveState, string> = {
   gespeichert: "Gespeichert",
   fehler: "Nicht gespeichert",
 };
-type Props = { store: Pick<Store<unknown>, "state" | "signedOut" | "retry"> };
+type Props = { store: Pick<Store<unknown>, "state" | "signedOut"> & { retry: () => void } };
 
 /** The state of saving, for the head of a module */
 export function StoreTag({ store: { state } }: Props) {
