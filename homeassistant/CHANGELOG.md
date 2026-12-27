@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.6
+
+- Show real data everywhere, add search and quick entry (#3)
+
 ## 0.3.5
 
 - Keep saved data safe and bring the mood rating next to the day (#2)
