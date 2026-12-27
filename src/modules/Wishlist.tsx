@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Check, ChevronDown, ExternalLink, Plus, Search, Trash2 } from "lucide-react";
+import { useTarget } from "@/app/target";
 import { useStore } from "@/data/store";
 import { StoreGate, StoreTag } from "@/components/StoreStatus";
 import { EMPTY, idealoUrl, newId, parsePrice, priceOf, safeUrl, totalOf, type Option, type Wish, type WishData } from "@/wishlist/model";
@@ -16,6 +17,14 @@ export function Wishlist() {
   const [showBought, setShowBought] = useState(false);
   const [title, setTitle] = useState("");
   const list = data.lists.find((l) => l.id === listId) ?? data.lists[0];
+
+  useTarget(store.state, (hit) => {
+    const wish = data.wishes.find((w) => w.id === hit.id);
+    if (!wish) return;
+    setListId(wish.list);
+    setShowBought(wish.status === "gekauft");
+    setOpen(wish.id);
+  });
 
   const setWish = (id: string, patch: Partial<Wish>) => update((d) => ({ ...d, wishes: d.wishes.map((w) => (w.id === id ? { ...w, ...patch } : w)) }));
   const add = () => {

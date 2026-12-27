@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight, Plus, Trash2 } from "lucide-react";
+import { useTarget } from "@/app/target";
 import { useStore } from "@/data/store";
 import { StoreGate, StoreTag } from "@/components/StoreStatus";
 import {
@@ -53,6 +54,14 @@ export function Calendar() {
     const e = data.events.find((x) => x.id === id);
     if (e) setDraft(toDraft(e));
   };
+  useTarget(store.state, (hit) => {
+    if (hit.date) {
+      const d = parse(hit.date);
+      setMonth(new Date(d.getFullYear(), d.getMonth(), 1));
+    }
+    if (hit.kind === "event") edit(hit.id);
+    else setDraft(null);
+  });
   const saveDraft = () => {
     if (!draft || !draft.title.trim()) return;
     const { allDay, peopleText, ...rest } = draft;
