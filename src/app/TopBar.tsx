@@ -1,4 +1,5 @@
 import { useLocation } from "react-router-dom";
+import { QuickAdd } from "@/app/QuickAdd";
 import { SearchBox } from "@/app/SearchBox";
 import { useTheme } from "@/app/ThemeProvider";
 import { Sun, Moon } from "@/components/icons";
@@ -29,6 +30,7 @@ export function TopBar() {
         >
           {theme === "dark" ? <Sun /> : <Moon />}
         </button>
+        <QuickAdd />
       </div>
     </header>
   );

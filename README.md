@@ -24,6 +24,7 @@ The GUI is in German for now; English will follow. Code and documentation are in
   | Custom-Module | Placeholder |
 
 - **Search** over events, birthdays, purchases, fixed costs and wishes, from every page (Ctrl+K or ⌘K). A hit opens its entry.
+- **Quick entry:** the "+" in the top bar adds a purchase, an event or a wish from every page.
 - **Assignment of landmarks to modules**, configurable in *Einstellungen → Stadt*.
 - **Installable:** over HTTPS, browsers can install Karthago as an app on phones and PCs. See [docs/deployment.md](docs/deployment.md#install-as-an-app).
 - **Dark mode** (the default) and **light mode**. The city is shown at dusk in dark mode and by day in light mode.

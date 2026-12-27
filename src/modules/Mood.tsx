@@ -68,7 +68,7 @@ export function Mood() {
   const onKey = (e: KeyboardEvent) => {
     if (e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented) return;
     const target = e.target as HTMLElement;
-    if (target.closest("input, select, textarea, [contenteditable]")) return;
+    if (target.closest("input, select, textarea, [contenteditable], dialog")) return;
     const inGrid = Boolean(grid.current?.contains(target));
     // Up and down scroll the page, unless a day has the focus
     const step = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ...(inGrid && { ArrowUp: [0, -1], ArrowDown: [0, 1] }) }[e.key];

@@ -313,6 +313,27 @@
   box-shadow: var(--elev-2);
 }
 
+/* Neuer Eintrag ("+") */
+.btn--plus { width: 36px; padding: 0; justify-content: center; }
+.btn--plus svg { width: 18px; height: 18px; }
+.quick {
+  width: min(420px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: var(--sp-5);
+  border: none;
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--elev-3);
+}
+.quick::backdrop { background: rgba(0, 0, 0, 0.6); }
+.quick-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--sp-4); }
+.quick-head h2 { font-size: var(--fs-lg); }
+.quick .fin-tabs { background: var(--surface-2); }
+.quick .btn--primary { justify-content: center; }
+.quick-error { margin: 0; font-size: var(--fs-sm); color: var(--danger); }
+
 /* Main / canvas ------------------------------------------------------- */
 .main {
   grid-area: main;
@@ -659,6 +680,7 @@
   .topbar .crumbs .root, .topbar .crumbs .sep, .scan kbd { display: none; }
   /* Below 16px, iOS zooms into the field */
   .scan input { font-size: 16px; padding-right: var(--sp-3); }
+  .quick .cal-form :is(input, select) { font-size: 16px; }
   .scan-results {
     position: fixed;
     top: calc(env(safe-area-inset-top) + var(--topbar-h) + 4px);
