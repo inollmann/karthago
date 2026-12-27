@@ -1,13 +1,15 @@
+import type { TaxProfile } from "./tax.ts";
+
 /*
  * Data of the finance planner (collection "finance") and its calculations.
- * Amounts are euros. No imports, so `node --test` can run the tests.
+ * Amounts are euros. Imports only types, so `node --test` can run the tests.
  */
 
 export type Interval = "weekly" | "monthly" | "quarterly" | "yearly";
 export const INTERVALS: Record<Interval, string> = { weekly: "Wöchentlich", monthly: "Monatlich", quarterly: "Vierteljährlich", yearly: "Jährlich" };
 const PER_MONTH: Record<Interval, number> = { weekly: 52 / 12, monthly: 1, quarterly: 1 / 3, yearly: 1 / 12 };
 
-export type Recurring = { id: string; name: string; amount: number; interval: Interval; category: string };
+export type Recurring = { id: string; name: string; amount: number; interval: Interval; category: string; /** percent that lowers the taxable income */ deductible?: number };
 /** Money that goes into an investment each period: not spent, but gone from the budget */
 export type SavingsPlan = { id: string; name: string; amount: number; interval: Interval; /** id of the asset it goes into, "" for none */ asset: string };
 export type Income = { id: string; name: string; amount: number; interval: Interval };
@@ -19,7 +21,7 @@ export type ValuePoint = { date: string; value: number };
 type Valued = { value: number; updated?: string; history?: ValuePoint[] };
 export type Asset = Valued & { id: string; name: string; kind: AssetKind; /** percent per year */ rate: number };
 export type Possession = Valued & { id: string; name: string };
-export type Purchase = { id: string; date: string; title: string; amount: number; category: string; note?: string };
+export type Purchase = { id: string; date: string; title: string; amount: number; category: string; note?: string; deductible?: number };
 export type Budget = { id: string; name: string; /** per month */ limit: number; categories: string[] };
 export type Snapshot = { month: string; total: number };
 
@@ -33,6 +35,7 @@ export type FinanceData = {
   possessions: Possession[];
   purchases: Purchase[];
   budgets: Budget[];
+  tax?: TaxProfile;
   /** Net worth at the end of each month in which the data changed */
   history: Snapshot[];
 };

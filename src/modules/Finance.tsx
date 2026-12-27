@@ -4,6 +4,7 @@ import { useStore } from "@/data/store";
 import { StoreGate, StoreTag } from "@/components/StoreStatus";
 import { Ring } from "@/components/Charts";
 import { EditTable } from "@/finance/EditTable";
+import { Tax } from "@/finance/Tax";
 import { Sankey, WorthChart } from "@/finance/charts";
 import {
   ASSET_KINDS,
@@ -30,7 +31,7 @@ import {
   type FinanceData,
 } from "@/finance/model";
 
-const TABS = ["Übersicht", "Fixkosten", "Einnahmen", "Vermögen", "Käufe", "Budgets"] as const;
+const TABS = ["Übersicht", "Fixkosten", "Einnahmen", "Vermögen", "Käufe", "Budgets", "Steuern"] as const;
 type Tab = (typeof TABS)[number];
 const eur = (n: number) => n.toLocaleString("de-DE", { style: "currency", currency: "EUR" });
 const thisMonth = () => new Date().toISOString().slice(0, 7);
@@ -52,13 +53,15 @@ export function Finance() {
   const set = <K extends keyof FinanceData>(k: K) => (v: FinanceData[K]) => update((d) => ({ ...d, [k]: v }));
   const color = (c: string) => categoryColor(data, c);
   const categories = data.categories;
+  // Without a tax rate, the shares would have no use
+  const taxed = (data.tax?.rate ?? 0) > 0;
 
   return (
     <div className="canvas fin">
       <div className="console-head">
         <div>
           <h1>Finanzen</h1>
-          <p className="sub">Fixkosten, Einnahmen, Vermögen, Käufe und Budgets.</p>
+          <p className="sub">Fixkosten, Einnahmen, Vermögen, Käufe, Budgets und Steuern.</p>
         </div>
         <StoreTag store={store} />
       </div>
@@ -90,6 +93,7 @@ export function Finance() {
                 { key: "amount", label: "Betrag €", type: "money" },
                 { key: "interval", label: "Intervall", type: "select", options: INTERVALS },
                 { key: "category", label: "Kategorie", type: "select", options: categories },
+                ...(taxed ? [{ key: "deductible", label: "Absetzbar %", type: "percent" } as const] : []),
               ]}
               extra={(r) => eur(monthly(r.amount, r.interval))}
             />
@@ -185,6 +189,8 @@ export function Finance() {
         {tab === "Käufe" && <Purchases key={found.pick} found={found} data={data} set={set("purchases")} update={update} />}
 
         {tab === "Budgets" && <Budgets data={data} update={update} set={set("budgets")} />}
+
+        {tab === "Steuern" && <Tax data={data} year={today().slice(0, 4)} onProfile={set("tax")} />}
       </StoreGate>
     </div>
   );
@@ -288,6 +294,7 @@ function Purchases({ found, data, set, update }: { found: { title: string; month
           { key: "title", label: "Was", type: "text", width: "2fr" },
           { key: "amount", label: "Betrag €", type: "money" },
           { key: "category", label: "Kategorie", type: "select", options: data.categories },
+          ...((data.tax?.rate ?? 0) > 0 ? [{ key: "deductible", label: "Absetzbar %", type: "percent" } as const] : []),
           { key: "note", label: "Notiz", type: "text" },
         ]}
       />

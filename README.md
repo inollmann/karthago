@@ -16,7 +16,7 @@ The GUI is in German for now; English will follow. Code and documentation are in
   | Module | Status |
   |---|---|
   | Übersicht (overview dashboard) | Works: net worth, spending, mood of the last 7 days, wishes, week, purchases and next events from the other modules |
-  | Finanzen | Works: fixed costs, income, assets with interest, possessions, purchases with filters, budgets, ring chart, Sankey, net worth over time with projection. Receipts are not attached yet |
+  | Finanzen | Works: fixed costs, income, assets with interest, possessions, purchases with filters, budgets, ring chart, Sankey, net worth over time with projection, what deductible costs really cost after tax (German rules). Receipts are not attached yet |
   | Kalender | Works: month view, one-off, multi-day and recurring events, categories with colours, people, birthdays with reminders |
   | Wunschlisten | Works: several lists, wishes with priority and notes, model options with price, link and note, totals, search on idealo.de |
   | Mood-Tracker | Works: daily rating by mouse, touch or keyboard, year view, monthly averages, comparison of years |
