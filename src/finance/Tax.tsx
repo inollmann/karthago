@@ -1,19 +1,20 @@
 /* The tab "Steuern": the profile, the calculator and everything marked as deductible. */
 import { useState } from "react";
 import { INTERVALS, monthly, parseAmount, type FinanceData, type Interval } from "@/finance/model";
-import { NO_PROFILE, deductible, deductionsIn, effectiveRate, taxSaved, unusedAllowance, type TaxProfile } from "@/finance/tax";
+import { NO_PROFILE, deductible, deductionsIn, commute, effectiveRate, homeOffice, taxSaved, unusedAllowance, workExpenses, type TaxProfile } from "@/finance/tax";
 
 const eur = (n: number) => n.toLocaleString("de-DE", { style: "currency", currency: "EUR" });
 const num = (n: number) => n.toLocaleString("de-DE", { maximumFractionDigits: 2 });
 const PERIOD: Record<Interval | "once", string> = { weekly: "pro Woche", monthly: "pro Monat", quarterly: "pro Quartal", yearly: "pro Jahr", once: "einmalig" };
 
 export function Tax({ data, year, onProfile }: { data: FinanceData; year: string; onProfile: (p: TaxProfile) => void }) {
-  const profile = data.tax ?? NO_PROFILE;
+  const profile = { ...NO_PROFILE, ...data.tax };
   const entries = deductionsIn(data, year);
   const listed = entries.reduce((s, e) => s + e.amount, 0);
   const employee = profile.employment === "employee";
-  // Other expenses only matter for the allowance, which the self-employed do not have
-  const other = employee ? profile.other : 0;
+  const other = workExpenses(profile);
+  const saved = taxSaved(profile, other, listed);
+  const possible = listed * effectiveRate(profile);
   return (
     <div className="grid">
       <Calculator profile={profile} expenses={other + listed} />
@@ -41,9 +42,10 @@ export function Tax({ data, year, onProfile }: { data: FinanceData; year: string
               ))}
             </ul>
             <dl className="fin-kpis">
-              {employee && <div><dt>Weitere Werbungskosten</dt><dd>{eur(other)}</dd></div>}
+              {employee && <div><dt>Werbungskosten aus dem Profil</dt><dd>{eur(other)}</dd></div>}
               {employee && <div><dt>Pauschbetrag</dt><dd>{eur(profile.allowance)}</dd></div>}
-              <div><dt>Ersparnis durch diese Posten</dt><dd>{profile.rate > 0 ? eur(taxSaved(profile, other, listed)) : "–"}</dd></div>
+              <div><dt>Ersparnis durch diese Posten</dt><dd>{profile.rate > 0 ? eur(saved) : "–"}</dd></div>
+              {possible - saved > 0.005 && <div className="theory"><dt>Wenn der Pauschbetrag schon überschritten wäre</dt><dd>{eur(possible)}</dd></div>}
             </dl>
             <p className="fin-note">Fixkosten zählen mit zwölf Monaten, Käufe nach ihrem Datum.</p>
           </>
@@ -61,7 +63,9 @@ function Calculator({ profile, expenses }: { profile: TaxProfile; expenses: numb
   const perYear = period === "once" ? amount : monthly(amount, period) * 12;
   const part = deductible(perYear, parseAmount(percent) ?? 0);
   const saved = taxSaved(profile, expenses, part);
-  const real = perYear > 0 ? amount * (1 - saved / perYear) : 0;
+  const realCost = (saving: number) => (perYear > 0 ? amount * (1 - saving / perYear) : 0);
+  // The same if other expenses already exceeded the allowance
+  const possible = part * effectiveRate(profile);
   const missing = unusedAllowance(profile, expenses);
   return (
     <section className="panel span-7">
@@ -91,16 +95,24 @@ function Calculator({ profile, expenses }: { profile: TaxProfile; expenses: numb
       ) : (
         <div role="status">
           <dl className="fin-kpis">
-            <div><dt>Echte Kosten {PERIOD[period]}</dt><dd>{eur(real)}</dd></div>
+            <div><dt>Echte Kosten {PERIOD[period]}</dt><dd>{eur(realCost(saved))}</dd></div>
             <div><dt>Ersparnis {period === "once" ? "einmalig" : "pro Jahr"}</dt><dd>{eur(saved)}</dd></div>
           </dl>
           {part > 0 && missing > 0 && (
-            <p className="fin-note fin-warn">
-              {saved > 0
-                ? `Nur teilweise wirksam: ${eur(missing)} füllen zuerst den Pauschbetrag auf.`
-                : `Ohne Wirkung: Bis zum Pauschbetrag fehlen noch ${eur(missing)} Werbungskosten, den Pauschbetrag bekommst du ohnehin.`}
-            </p>
+            <>
+              <p className="fin-note fin-warn">
+                {saved > 0
+                  ? `Nur teilweise wirksam: ${eur(missing)} füllen zuerst den Pauschbetrag auf.`
+                  : `Ohne Wirkung: Bis zum Pauschbetrag fehlen noch ${eur(missing)} Werbungskosten, den Pauschbetrag bekommst du ohnehin.`}
+              </p>
+              <p className="fin-theory-head">Wenn der Pauschbetrag schon überschritten wäre</p>
+              <dl className="fin-kpis theory">
+                <div><dt>Echte Kosten {PERIOD[period]}</dt><dd>{eur(realCost(possible))}</dd></div>
+                <div><dt>Ersparnis {period === "once" ? "einmalig" : "pro Jahr"}</dt><dd>{eur(possible)}</dd></div>
+              </dl>
+            </>
           )}
+          {part > 0 && missing === 0 && profile.employment === "employee" && <p className="fin-note">Dein Pauschbetrag ist bereits überschritten, die Ersparnis gilt voll.</p>}
           <p className="fin-note">
             Gerechnet zusätzlich zu allem, was schon als absetzbar eingetragen ist.
             {period === "once" && " Teure Anschaffungen müssen oft über mehrere Jahre abgeschrieben werden, die Ersparnis verteilt sich dann."}
@@ -113,7 +125,7 @@ function Calculator({ profile, expenses }: { profile: TaxProfile; expenses: numb
 
 function Profile({ profile, onChange }: { profile: TaxProfile; onChange: (p: TaxProfile) => void }) {
   const set = (patch: Partial<TaxProfile>) => onChange({ ...profile, ...patch });
-  const amount = (key: "rate" | "allowance" | "other", label: string, max = Infinity) => (
+  const amount = (key: "rate" | "allowance" | "homeDays" | "officeDays" | "distance" | "other", label: string, max = Infinity) => (
     <label>
       {label}
       <input
@@ -156,16 +168,26 @@ function Profile({ profile, onChange }: { profile: TaxProfile; onChange: (p: Tax
           </label>
         </div>
         {profile.employment === "employee" && (
-          <div className="cal-two">
-            {amount("other", "Weitere Werbungskosten € / Jahr")}
+          <>
+            <div className="cal-two">
+              {amount("homeDays", "Homeoffice-Tage / Jahr", 366)}
+              {amount("officeDays", "Bürotage / Jahr", 366)}
+            </div>
+            <div className="cal-two">
+              {amount("distance", "Arbeitsweg km (einfach)")}
+              {amount("other", "Weitere Kosten € / Jahr")}
+            </div>
             {amount("allowance", "Pauschbetrag € / Jahr")}
-          </div>
+            <p className="fin-note">
+              Homeoffice {eur(homeOffice(profile))} + Arbeitsweg {eur(commute(profile))} + Weitere {eur(profile.other)} = <strong>{eur(workExpenses(profile))}</strong>
+            </p>
+          </>
         )}
       </form>
       <p className="fin-note">
         Der Grenzsteuersatz gilt für den letzten verdienten Euro und ist höher als der Durchschnitt.{" "}
         {profile.employment === "employee"
-          ? "Weitere Werbungskosten sind z. B. Arbeitsweg und Homeoffice, soweit sie nicht schon im Planer stehen."
+          ? "Gerechnet wird mit 6 € pro Homeoffice-Tag (höchstens 210 Tage) und 0,38 € pro Kilometer und Bürotag, Stand 2026. Weitere Kosten sind z. B. Fortbildungen, soweit sie nicht schon im Planer stehen."
           : "Wer Vorsteuer abzieht, trägt Preise ohne Umsatzsteuer ein."}{" "}
         Alle Werte sind Schätzungen und keine Steuerberatung.
       </p>

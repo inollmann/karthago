@@ -13,10 +13,24 @@ export type TaxProfile = {
   church: 0 | 8 | 9;
   /** Flat allowance per year that employees get without any receipts */
   allowance: number;
-  /** Work expenses per year that are not in the planner, e.g. commuting and working from home */
+  /** Days per year at home and at the workplace, and the way there in km (one way) */
+  homeDays: number;
+  officeDays: number;
+  distance: number;
+  /** Further work expenses per year that are not in the planner */
   other: number;
 };
-export const NO_PROFILE: TaxProfile = { employment: "employee", rate: 0, church: 0, allowance: 1230, other: 0 };
+export const NO_PROFILE: TaxProfile = { employment: "employee", rate: 0, church: 0, allowance: 1230, homeDays: 0, officeDays: 0, distance: 0, other: 0 };
+
+/** Flat rates of the law as of 2026: euros per day at home for at most 210 days, and per full km of the way to work */
+export const HOME_DAY = 6;
+export const HOME_DAYS_MAX = 210;
+export const PER_KM = 0.38;
+
+export const homeOffice = (p: TaxProfile) => Math.min(p.homeDays, HOME_DAYS_MAX) * HOME_DAY;
+export const commute = (p: TaxProfile) => p.officeDays * Math.floor(p.distance) * PER_KM;
+/** Work expenses besides the entries of the planner. They only matter for the allowance, which the self-employed do not have. */
+export const workExpenses = (p: TaxProfile) => (p.employment === "self" ? 0 : homeOffice(p) + commute(p) + p.other);
 
 const clamp = (n: number, max: number) => Math.min(max, Math.max(0, n));
 

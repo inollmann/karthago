@@ -69,3 +69,5 @@
 .fin-deductions li { display: grid; grid-template-columns: minmax(0, 1fr) auto 100px; gap: var(--sp-3); }
 .fin-deductions .sub { color: var(--text-dim); }
 .fin-deductions .num { text-align: right; font-variant-numeric: tabular-nums; }
+.fin-theory-head { margin: var(--sp-3) 0 var(--sp-1); font-size: var(--fs-xs); color: var(--text-dim); }
+.theory dd, .fin-kpis .theory dd { color: var(--text-dim); font-size: var(--fs-xl); }

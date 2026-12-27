@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { EMPTY, type FinanceData } from "./model.ts";
-import { NO_PROFILE, deductionsIn, effectiveRate, taxSaved, unusedAllowance, type TaxProfile } from "./tax.ts";
+import { NO_PROFILE, deductionsIn, effectiveRate, taxSaved, unusedAllowance, workExpenses, type TaxProfile } from "./tax.ts";
 
 const employee: TaxProfile = { ...NO_PROFILE, rate: 30, allowance: 1000 };
 const self: TaxProfile = { ...employee, employment: "self" };
@@ -14,6 +14,12 @@ test("employees save only above the allowance", () => {
   near(taxSaved(employee, 950, 100), 15);
   near(taxSaved(employee, 1000, 100), 30);
   assert.equal(unusedAllowance(employee, 400), 600);
+});
+
+test("working from home counts for 210 days, the way to work by full kilometres", () => {
+  near(workExpenses({ ...employee, homeDays: 100, officeDays: 120, distance: 15.9, other: 50 }), 600 + 684 + 50);
+  near(workExpenses({ ...employee, homeDays: 230 }), 1260);
+  near(workExpenses({ ...self, homeDays: 100, other: 50 }), 0);
 });
 
 test("the church tax raises the rate, but is deductible itself", () => {
